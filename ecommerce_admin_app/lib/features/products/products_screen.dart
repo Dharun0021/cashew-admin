@@ -5,24 +5,26 @@ import '../../core/utils/formatters.dart';
 import '../../core/widgets/custom_button.dart';
 import '../../core/widgets/custom_card.dart';
 import '../../core/widgets/custom_table.dart';
-import '../../core/widgets/status_badge.dart';
+
 import '../../core/widgets/custom_dialog.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../providers/product_provider.dart';
 import 'product_form_screen.dart';
 
 class ProductsScreen extends StatefulWidget {
-  const ProductsScreen({Key? key}) : super(key: key);
+  const ProductsScreen({super.key});
 
   @override
   State<ProductsScreen> createState() => _ProductsScreenState();
 }
 
 class _ProductsScreenState extends State<ProductsScreen> {
+  static const int _itemsPerPage = 6;
+  int _currentPage = 1;
+
   @override
   void initState() {
     super.initState();
-    // Load products when screen initializes
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<ProductProvider>(context, listen: false).loadProducts();
     });
@@ -31,6 +33,22 @@ class _ProductsScreenState extends State<ProductsScreen> {
   @override
   void dispose() {
     super.dispose();
+  }
+
+  int _totalPages(int totalItems) {
+    if (totalItems == 0) return 1;
+    return (totalItems / _itemsPerPage).ceil();
+  }
+
+  List<T> _getPagedItems<T>(List<T> items) {
+    final start = (_currentPage - 1) * _itemsPerPage;
+    final end = (start + _itemsPerPage).clamp(0, items.length);
+    return items.sublist(start, end);
+  }
+
+  void _goToPage(int page, int totalPages) {
+    if (page < 1 || page > totalPages) return;
+    setState(() => _currentPage = page);
   }
 
   void _showDeleteDialog(String id, String name) {
@@ -47,7 +65,6 @@ class _ProductsScreenState extends State<ProductsScreen> {
             await provider.deleteProduct(id);
             if (context.mounted) {
               Navigator.pop(context);
-              
               if (provider.errorMessage.isEmpty) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
@@ -73,9 +90,19 @@ class _ProductsScreenState extends State<ProductsScreen> {
   @override
   Widget build(BuildContext context) {
     final productProvider = Provider.of<ProductProvider>(context);
-    final products = productProvider.products;
+    final allProducts = productProvider.products;
 
-    // Show error message if any
+    // Clamp current page if products shrink (e.g. after delete)
+    final totalPages = _totalPages(allProducts.length);
+    if (_currentPage > totalPages) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        setState(() => _currentPage = totalPages);
+      });
+    }
+
+    final pagedProducts = _getPagedItems(allProducts);
+    final startIndex = (_currentPage - 1) * _itemsPerPage;
+
     if (productProvider.errorMessage.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -112,27 +139,45 @@ class _ProductsScreenState extends State<ProductsScreen> {
           // Main data table
           Expanded(
             child: productProvider.isLoading
-                ? const Center(
-                    child: CircularProgressIndicator(),
-                  )
+                ? const Center(child: CircularProgressIndicator())
                 : CustomCard(
                     padding: EdgeInsets.zero,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Padding(
-                          padding: EdgeInsets.all(20.0),
-                          child: Text(
-                            'Product Catalog Listings',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.textPrimary,
-                            ),
+                        // Table header
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+                          child: Row(
+                            children: [
+                              const Flexible(
+                                child: Text(
+                                  'Product Catalog Listings',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppColors.textPrimary,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              if (allProducts.isNotEmpty) ...[
+                                const SizedBox(width: 8),
+                                Text(
+                                  '${startIndex + 1}–${(startIndex + pagedProducts.length)} of ${allProducts.length}',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: AppColors.textLight,
+                                  ),
+                                ),
+                              ],
+                            ],
                           ),
                         ),
+
+                        // Table body
                         Expanded(
-                          child: products.isEmpty
+                          child: allProducts.isEmpty
                               ? const EmptyState(
                                   title: 'No Products Found',
                                   description: 'No products in catalog. Create a new product to get started.',
@@ -145,9 +190,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                     CustomTableColumn(title: 'Price', width: 100),
                                     CustomTableColumn(title: 'Actions', width: 100, alignment: Alignment.centerRight),
                                   ],
-                                  rowCount: products.length,
+                                  rowCount: pagedProducts.length,
                                   cellBuilder: (context, rowIndex, colIndex) {
-                                    final product = products[rowIndex];
+                                    final product = pagedProducts[rowIndex];
                                     switch (colIndex) {
                                       case 0:
                                         return ClipRRect(
@@ -219,11 +264,110 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                   },
                                 ),
                         ),
+
+                        // Pagination footer
+                        if (allProducts.isNotEmpty && totalPages > 1)
+                          _PaginationBar(
+                            currentPage: _currentPage,
+                            totalPages: totalPages,
+                            onPageChanged: (page) => _goToPage(page, totalPages),
+                          ),
                       ],
                     ),
                   ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+// ─── Pagination Bar Widget (arrows only) ─────────────────────────────────────
+
+class _PaginationBar extends StatelessWidget {
+  final int currentPage;
+  final int totalPages;
+  final ValueChanged<int> onPageChanged;
+
+  const _PaginationBar({
+    required this.currentPage,
+    required this.totalPages,
+    required this.onPageChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: AppColors.border)),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          // Previous arrow
+          _ArrowButton(
+            icon: Icons.chevron_left,
+            enabled: currentPage > 1,
+            onTap: () => onPageChanged(currentPage - 1),
+          ),
+
+          const SizedBox(width: 16),
+
+          // Page indicator
+          Text(
+            'Page $currentPage / $totalPages',
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+              color: AppColors.textSecondary,
+            ),
+          ),
+
+          const SizedBox(width: 16),
+
+          // Next arrow
+          _ArrowButton(
+            icon: Icons.chevron_right,
+            enabled: currentPage < totalPages,
+            onTap: () => onPageChanged(currentPage + 1),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ArrowButton extends StatelessWidget {
+  final IconData icon;
+  final bool enabled;
+  final VoidCallback onTap;
+
+  const _ArrowButton({
+    required this.icon,
+    required this.enabled,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: enabled ? onTap : null,
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: enabled ? AppColors.border : AppColors.border.withValues(alpha: 0.4),
+          ),
+        ),
+        child: Icon(
+          icon,
+          size: 22,
+          color: enabled ? AppColors.textSecondary : AppColors.textLight,
+        ),
       ),
     );
   }

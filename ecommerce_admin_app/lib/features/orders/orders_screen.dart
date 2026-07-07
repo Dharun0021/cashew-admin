@@ -58,6 +58,21 @@ class _OrdersScreenState extends State<OrdersScreen> with SingleTickerProviderSt
                     },
                   ),
                 ),
+                const SizedBox(width: 12),
+                // Refresh button
+                IconButton(
+                  onPressed: orderProvider.isLoading
+                      ? null
+                      : () => orderProvider.refreshOrders(),
+                  icon: orderProvider.isLoading
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.refresh, color: AppColors.primary),
+                  tooltip: 'Refresh Orders',
+                ),
               ],
             ),
           ),
@@ -85,19 +100,65 @@ class _OrdersScreenState extends State<OrdersScreen> with SingleTickerProviderSt
 
           const SizedBox(height: 20),
 
+          // Error banner
+          if (orderProvider.errorMessage.isNotEmpty)
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              decoration: BoxDecoration(
+                color: AppColors.error.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: AppColors.error.withOpacity(0.3)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.error_outline, color: AppColors.error, size: 18),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      orderProvider.errorMessage,
+                      style: const TextStyle(color: AppColors.error, fontSize: 13),
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => orderProvider.refreshOrders(),
+                    icon: const Icon(Icons.refresh, size: 18, color: AppColors.error),
+                  ),
+                ],
+              ),
+            ),
+
           // Tab content area
           Expanded(
-            child: TabBarView(
-              controller: _tabController,
-              children: [
-                _buildOrderList(orderProvider.orders),
-                _buildOrderList(orderProvider.pendingOrders),
-                _buildOrderList(orderProvider.packedOrders),
-                _buildOrderList(orderProvider.shippedOrders),
-                _buildOrderList(orderProvider.deliveredOrders),
-                _buildOrderList(orderProvider.cancelledOrders),
-              ],
-            ),
+            child: orderProvider.isLoading
+                ? const Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        CircularProgressIndicator(color: AppColors.primary),
+                        SizedBox(height: 16),
+                        Text(
+                          'Loading orders...',
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : TabBarView(
+                    controller: _tabController,
+                    children: [
+                      _buildOrderList(orderProvider.orders),
+                      _buildOrderList(orderProvider.pendingOrders),
+                      _buildOrderList(orderProvider.packedOrders),
+                      _buildOrderList(orderProvider.shippedOrders),
+                      _buildOrderList(orderProvider.deliveredOrders),
+                      _buildOrderList(orderProvider.cancelledOrders),
+                    ],
+                  ),
           ),
         ],
       ),
@@ -119,7 +180,7 @@ class _OrdersScreenState extends State<OrdersScreen> with SingleTickerProviderSt
                   )
                 : CustomTable(
                     columns: [
-                      CustomTableColumn(title: 'Order ID', width: 120),
+                      CustomTableColumn(title: 'Order ID', width: 150),
                       CustomTableColumn(title: 'Date & Time', width: 180),
                       CustomTableColumn(title: 'Customer Name'),
                       CustomTableColumn(title: 'Items Bought', width: 110, alignment: Alignment.center),
@@ -143,7 +204,7 @@ class _OrdersScreenState extends State<OrdersScreen> with SingleTickerProviderSt
                       switch (colIndex) {
                         case 0:
                           return Text(
-                            order.id,
+                            order.orderNumber.isNotEmpty ? order.orderNumber : order.id,
                             style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary),
                           );
                         case 1:

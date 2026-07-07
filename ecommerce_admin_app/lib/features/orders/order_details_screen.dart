@@ -21,9 +21,13 @@ class OrderDetailsScreen extends StatelessWidget {
     // Load active order values directly from state (so changes sync immediately)
     final activeOrder = orderProvider.orders.firstWhere((o) => o.id == order.id, orElse: () => order);
 
+    final displayId = activeOrder.orderNumber.isNotEmpty
+        ? activeOrder.orderNumber
+        : activeOrder.id;
+
     return Scaffold(
       appBar: AppBar(
-        title: Text('Invoice Summary: ${activeOrder.id}'),
+        title: Text('Invoice Summary: $displayId'),
       ),
       backgroundColor: AppColors.background,
       body: SingleChildScrollView(
@@ -63,7 +67,7 @@ class OrderDetailsScreen extends StatelessWidget {
                       Row(
                         children: [
                           DropdownButton<String>(
-                            value: activeOrder.status,
+                            value: _getValidOrderStatus(activeOrder.status),
                             onChanged: (val) {
                               if (val != null) {
                                 orderProvider.updateOrderStatus(activeOrder.id, val);
@@ -71,23 +75,27 @@ class OrderDetailsScreen extends StatelessWidget {
                             },
                             items: const [
                               DropdownMenuItem(value: 'Pending', child: Text('Pending Dispatch')),
+                              DropdownMenuItem(value: 'Confirmed', child: Text('Confirmed')),
                               DropdownMenuItem(value: 'Packed', child: Text('Packed & Ready')),
                               DropdownMenuItem(value: 'Shipped', child: Text('Shipped (Transit)')),
+                              DropdownMenuItem(value: 'Out For Delivery', child: Text('Out For Delivery')),
                               DropdownMenuItem(value: 'Delivered', child: Text('Delivered')),
                               DropdownMenuItem(value: 'Cancelled', child: Text('Cancelled')),
+                              DropdownMenuItem(value: 'Returned', child: Text('Returned')),
                             ],
                           ),
                           const SizedBox(width: 16),
                           DropdownButton<String>(
-                            value: activeOrder.paymentStatus,
+                            value: _getValidPaymentStatus(activeOrder.paymentStatus),
                             onChanged: (val) {
                               if (val != null) {
                                 orderProvider.updatePaymentStatus(activeOrder.id, val);
                               }
                             },
                             items: const [
+                              DropdownMenuItem(value: 'Pending', child: Text('Mark Pending')),
                               DropdownMenuItem(value: 'Paid', child: Text('Mark Paid')),
-                              DropdownMenuItem(value: 'Unpaid', child: Text('Mark Unpaid')),
+                              DropdownMenuItem(value: 'Failed', child: Text('Mark Failed')),
                               DropdownMenuItem(value: 'Refunded', child: Text('Mark Refunded')),
                             ],
                           ),
@@ -146,6 +154,23 @@ class OrderDetailsScreen extends StatelessWidget {
     );
   }
 
+  /// Ensure the order status value is valid for the dropdown
+  String _getValidOrderStatus(String status) {
+    const validStatuses = [
+      'Pending', 'Confirmed', 'Packed', 'Shipped',
+      'Out For Delivery', 'Delivered', 'Cancelled', 'Returned',
+    ];
+    return validStatuses.contains(status) ? status : 'Pending';
+  }
+
+  /// Ensure the payment status value is valid for the dropdown
+  String _getValidPaymentStatus(String status) {
+    const validStatuses = ['Pending', 'Paid', 'Failed', 'Refunded'];
+    // Handle legacy 'Unpaid' mapping
+    if (status == 'Unpaid') return 'Pending';
+    return validStatuses.contains(status) ? status : 'Pending';
+  }
+
   Widget _buildOrderItemsCard(OrderModel o) {
     return CustomCard(
       padding: EdgeInsets.zero,
@@ -186,7 +211,7 @@ class OrderDetailsScreen extends StatelessWidget {
                   children: [
                     Padding(
                       padding: const EdgeInsets.all(12),
-                      child: Text(item.name, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+                      child: Text(item.productName, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
                     ),
                     Padding(
                       padding: const EdgeInsets.all(12),
@@ -198,7 +223,7 @@ class OrderDetailsScreen extends StatelessWidget {
                     ),
                     Padding(
                       padding: const EdgeInsets.all(12),
-                      child: Text(Formatters.formatCurrency(item.price * item.quantity), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                      child: Text(Formatters.formatCurrency(item.itemTotal), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                     ),
                   ],
                 );
@@ -211,6 +236,8 @@ class OrderDetailsScreen extends StatelessWidget {
   }
 
   Widget _buildCustomerCard(OrderModel o) {
+    final addressText = o.shippingAddress?.formatted ?? 'No address available';
+
     return CustomCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -224,7 +251,10 @@ class OrderDetailsScreen extends StatelessWidget {
             children: [
               CircleAvatar(
                 backgroundColor: AppColors.primary.withOpacity(0.1),
-                child: Text(o.customerName[0].toUpperCase(), style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold)),
+                child: Text(
+                  o.customerName.isNotEmpty ? o.customerName[0].toUpperCase() : '?',
+                  style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold),
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -245,7 +275,7 @@ class OrderDetailsScreen extends StatelessWidget {
           const Divider(height: 24),
           const Text('Shipping Address', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: AppColors.textPrimary)),
           const SizedBox(height: 6),
-          Text(o.shippingAddress, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12, height: 1.4)),
+          Text(addressText, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12, height: 1.4)),
         ],
       ),
     );
@@ -253,7 +283,7 @@ class OrderDetailsScreen extends StatelessWidget {
 
   Widget _buildTimelineCard(OrderModel o) {
     // Determine active steps based on status
-    final steps = ['Pending', 'Packed', 'Shipped', 'Delivered'];
+    final steps = ['Pending', 'Confirmed', 'Packed', 'Shipped', 'Out For Delivery', 'Delivered'];
     final currentStep = steps.indexOf(o.status);
 
     return CustomCard(
@@ -269,9 +299,9 @@ class OrderDetailsScreen extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: List.generate(steps.length, (index) {
               final stepName = steps[index];
-              final isCompleted = index <= currentStep && o.status != 'Cancelled';
+              final isCompleted = index <= currentStep && o.status != 'Cancelled' && o.status != 'Returned';
               final isCurrent = index == currentStep;
-              final isCancelled = o.status == 'Cancelled';
+              final isCancelled = o.status == 'Cancelled' || o.status == 'Returned';
 
               Color iconColor = isCompleted ? AppColors.success : AppColors.textLight;
               if (isCancelled) iconColor = AppColors.error;
@@ -304,10 +334,11 @@ class OrderDetailsScreen extends StatelessWidget {
                         Text(
                           stepName,
                           style: TextStyle(
-                            fontSize: 11,
+                            fontSize: 10,
                             fontWeight: isCurrent ? FontWeight.bold : FontWeight.normal,
                             color: isCurrent ? AppColors.primary : AppColors.textSecondary,
                           ),
+                          textAlign: TextAlign.center,
                         ),
                       ],
                     ),
@@ -332,10 +363,6 @@ class OrderDetailsScreen extends StatelessWidget {
   }
 
   Widget _buildInvoiceSummary(OrderModel o) {
-    final subtotal = o.items.fold(0.0, (sum, item) => sum + (item.price * item.quantity));
-    final shipping = 5.00;
-    final tax = subtotal * 0.08;
-
     return CustomCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -345,15 +372,13 @@ class OrderDetailsScreen extends StatelessWidget {
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
           ),
           const SizedBox(height: 16),
-          _buildInvoiceRow('Subtotal', Formatters.formatCurrency(subtotal)),
+          _buildInvoiceRow('Subtotal', Formatters.formatCurrency(o.totalAmount)),
           const SizedBox(height: 8),
-          _buildInvoiceRow('Shipping Flat Rate', Formatters.formatCurrency(shipping)),
-          const SizedBox(height: 8),
-          _buildInvoiceRow('Taxes (8% GST)', Formatters.formatCurrency(tax)),
+          _buildInvoiceRow('Shipping Charges', Formatters.formatCurrency(o.shippingCharges)),
           const Divider(height: 24),
           _buildInvoiceRow(
             'Total Charge',
-            Formatters.formatCurrency(subtotal + shipping + tax),
+            Formatters.formatCurrency(o.finalAmount),
             isBold: true,
           ),
           const SizedBox(height: 16),
@@ -362,7 +387,7 @@ class OrderDetailsScreen extends StatelessWidget {
               const Icon(Icons.payment_outlined, size: 18, color: AppColors.textSecondary),
               const SizedBox(width: 8),
               Text(
-                'Paid via: ${o.paymentMethod}',
+                'Payment via: ${o.paymentMethod.toUpperCase()}',
                 style: const TextStyle(fontSize: 12, color: AppColors.textSecondary, fontWeight: FontWeight.w500),
               ),
             ],

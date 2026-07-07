@@ -1,15 +1,14 @@
 /// Environment configuration for local and production environments
 class EnvConfig {
-  static const String environment = String.fromEnvironment('ENV', defaultValue: 'local');
+  static const String environment = String.fromEnvironment(
+    'ENV',
+    defaultValue: 'local',
+  );
 
   // API Base URLs
-  // Simply uncomment the one you want to use:
   static String get apiBaseUrl {
-    // Uncomment for PRODUCTION:
-    // return 'https://cashnew-backend.onrender.com/api';
-    
-    // Uncomment for LOCAL:
-    return 'http://localhost:5000/api';
+    // return 'https://cashnew-backend-1.onrender.com/api'; // Production
+    return 'http://localhost:5000/api'; // Local
   }
 
   // Category Endpoints
@@ -20,15 +19,20 @@ class EnvConfig {
   static String get createProductEndpoint => '$apiBaseUrl/product/create';
   static String get listProductsEndpoint => '$apiBaseUrl/product/list';
 
-  // Order Endpoints (for future use)
-  static String get listOrdersEndpoint => '$apiBaseUrl/order/list';
+  // Order Endpoints (Admin)
+  static String get allOrdersEndpoint => '$apiBaseUrl/order/admin/all';
+  static String get searchOrdersEndpoint => '$apiBaseUrl/order/admin/search';
+  static String get filterOrdersEndpoint => '$apiBaseUrl/order/admin/filter';
+  static String get orderStatsEndpoint => '$apiBaseUrl/order/admin/stats';
+  static String get updateOrderStatusEndpoint => '$apiBaseUrl/order/admin';
   static String get getOrderDetailsEndpoint => '$apiBaseUrl/order';
 
   // Customer Endpoints (for future use)
   static String get listCustomersEndpoint => '$apiBaseUrl/customer/list';
 
   // Notification Endpoints (for future use)
-  static String get listNotificationsEndpoint => '$apiBaseUrl/notification/list';
+  static String get listNotificationsEndpoint =>
+      '$apiBaseUrl/notification/list';
 
   // API Timeout (in seconds)
   static const int apiTimeout = 30;
