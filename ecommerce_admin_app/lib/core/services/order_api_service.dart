@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../../models/order_model.dart';
 import '../config/env_config.dart';
+import 'token_store.dart';
 
 /// Order API Service for managing order backend API requests
 class OrderApiService {
@@ -45,10 +46,7 @@ class OrderApiService {
       final response = await http
           .get(
             uri,
-            headers: {
-              'Content-Type': 'application/json',
-              'Accept': 'application/json',
-            },
+            headers: TokenStore.authHeaders(),
           )
           .timeout(
             Duration(seconds: EnvConfig.apiTimeout),
@@ -89,10 +87,7 @@ class OrderApiService {
       final response = await http
           .put(
             Uri.parse(url),
-            headers: {
-              'Content-Type': 'application/json',
-              'Accept': 'application/json',
-            },
+            headers: TokenStore.authHeaders(),
             body: jsonEncode({'status': status}),
           )
           .timeout(
@@ -129,10 +124,7 @@ class OrderApiService {
       final response = await http
           .put(
             Uri.parse(url),
-            headers: {
-              'Content-Type': 'application/json',
-              'Accept': 'application/json',
-            },
+            headers: TokenStore.authHeaders(),
             body: jsonEncode({'paymentStatus': paymentStatus}),
           )
           .timeout(

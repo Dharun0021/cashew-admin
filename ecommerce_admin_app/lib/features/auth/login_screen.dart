@@ -16,8 +16,8 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController(text: 'admin@cashew.com');
-  final _passwordController = TextEditingController(text: 'admin123');
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
   String? _errorMessage;
 
   @override
@@ -45,7 +45,7 @@ class _LoginScreenState extends State<LoginScreen> {
         }
       } else {
         setState(() {
-          _errorMessage = 'Invalid email or password. Hint: admin@cashew.com / admin123';
+          _errorMessage = authProvider.errorMessage ?? 'Invalid email or password';
         });
       }
     }
@@ -157,7 +157,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         // Email Field
                         CustomTextField(
                           labelText: 'Email Address',
-                          hintText: 'e.g. admin@cashew.com',
+                          hintText: 'Enter your admin email',
                           controller: _emailController,
                           keyboardType: TextInputType.emailAddress,
                           prefixIcon: const Icon(Icons.email_outlined, size: 20, color: AppColors.textLight),
@@ -203,25 +203,6 @@ class _LoginScreenState extends State<LoginScreen> {
                           },
                         ),
                       ],
-                    ),
-                  ),
-
-                  // Hint note below card
-                  const SizedBox(height: 24),
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: AppColors.infoBg,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Text(
-                      'Use admin@cashew.com / admin123 to log in.',
-                      style: TextStyle(
-                        color: AppColors.info,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                      ),
-                      textAlign: TextAlign.center,
                     ),
                   ),
                 ],

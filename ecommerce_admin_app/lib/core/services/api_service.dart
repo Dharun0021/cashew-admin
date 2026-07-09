@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../config/env_config.dart';
+import 'token_store.dart';
 
 /// API Service for handling HTTP requests
 class ApiService {
@@ -13,6 +14,9 @@ class ApiService {
   ApiService._internal() {
     EnvConfig.printConfig();
   }
+
+  /// JSON headers with the admin auth token attached (when logged in).
+  Map<String, String> get _headers => TokenStore.authHeaders();
 
   /// Log API calls if debugging is enabled
   void _log(String message) {
@@ -120,10 +124,7 @@ class ApiService {
       final response = await http
           .post(
             Uri.parse(url),
-            headers: {
-              'Content-Type': 'application/json',
-              'Accept': 'application/json',
-            },
+            headers: _headers,
             body: jsonEncode(body),
           )
           .timeout(
@@ -149,10 +150,7 @@ class ApiService {
       final response = await http
           .get(
             Uri.parse(url),
-            headers: {
-              'Content-Type': 'application/json',
-              'Accept': 'application/json',
-            },
+            headers: _headers,
           )
           .timeout(
             Duration(seconds: EnvConfig.apiTimeout),
@@ -177,10 +175,7 @@ class ApiService {
       final response = await http
           .get(
             Uri.parse(url),
-            headers: {
-              'Content-Type': 'application/json',
-              'Accept': 'application/json',
-            },
+            headers: _headers,
           )
           .timeout(
             Duration(seconds: EnvConfig.apiTimeout),
@@ -207,10 +202,7 @@ class ApiService {
       final response = await http
           .put(
             Uri.parse(url),
-            headers: {
-              'Content-Type': 'application/json',
-              'Accept': 'application/json',
-            },
+            headers: _headers,
             body: jsonEncode(body),
           )
           .timeout(
@@ -236,10 +228,7 @@ class ApiService {
       final response = await http
           .delete(
             Uri.parse(url),
-            headers: {
-              'Content-Type': 'application/json',
-              'Accept': 'application/json',
-            },
+            headers: _headers,
           )
           .timeout(
             Duration(seconds: EnvConfig.apiTimeout),

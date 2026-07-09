@@ -5,10 +5,19 @@ class EnvConfig {
     defaultValue: 'local',
   );
 
-  // API Base URLs
+  static bool get isProduction => environment == 'production';
+
+  // API Base URL — selected by the ENV dart-define, never a manual code edit.
+  // Build production with:  flutter build web --dart-define=ENV=production
+  // Override the host with:  --dart-define=API_BASE_URL=https://api.yourdomain.com/api
   static String get apiBaseUrl {
-    // return 'https://cashnew-backend-1.onrender.com/api'; // Production
-    return 'http://localhost:5000/api'; // Local
+    const override = String.fromEnvironment('API_BASE_URL', defaultValue: '');
+    if (override.isNotEmpty) return override;
+    if (isProduction) {
+      // TODO: replace with your production API domain (must be HTTPS).
+      return 'https://api.yourdomain.com/api';
+    }
+    return 'http://localhost:5001/api'; // Local dev only
   }
 
   // Category Endpoints
@@ -37,8 +46,9 @@ class EnvConfig {
   // API Timeout (in seconds)
   static const int apiTimeout = 30;
 
-  // Debugging
-  static const bool enableLogging = true;
+  // Debugging — OFF in production so request/response bodies (customer PII)
+  // are never logged to the browser console.
+  static bool get enableLogging => !isProduction;
 
   static void printConfig() {
     print('=== Environment Configuration ===');

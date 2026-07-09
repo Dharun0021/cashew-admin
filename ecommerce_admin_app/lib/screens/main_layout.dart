@@ -133,12 +133,15 @@ class _MainLayoutState extends State<MainLayout> {
             Expanded(
               child: Column(
                 children: [
-                  HeaderBar(
-                    title: _pageTitles[_selectedIndex],
-                    showMenuButton: false,
-                    onMenuPressed: () {
-                      _scaffoldKey.currentState?.openDrawer();
-                    },
+                  SizedBox(
+                    height: kToolbarHeight + 2.0,
+                    child: HeaderBar(
+                      title: _pageTitles[_selectedIndex],
+                      showMenuButton: false,
+                      onMenuPressed: () {
+                        _scaffoldKey.currentState?.openDrawer();
+                      },
+                    ),
                   ),
                   Expanded(
                     child: Container(
