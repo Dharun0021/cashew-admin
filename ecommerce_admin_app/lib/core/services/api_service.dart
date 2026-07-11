@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../config/env_config.dart';
+import 'session_guard.dart';
 import 'token_store.dart';
 
 /// API Service for handling HTTP requests
@@ -56,6 +57,7 @@ class ApiService {
       }
     } else {
       _log('API Error: ${response.statusCode} - ${response.body}');
+      SessionGuard.handleUnauthorized(response.statusCode);
       throw Exception('API Error: ${response.statusCode} - ${response.reasonPhrase}');
     }
   }
@@ -107,6 +109,7 @@ class ApiService {
       }
     } else {
       _log('API Error: ${response.statusCode} - ${response.body}');
+      SessionGuard.handleUnauthorized(response.statusCode);
       throw Exception('API Error: ${response.statusCode} - ${response.reasonPhrase}');
     }
   }

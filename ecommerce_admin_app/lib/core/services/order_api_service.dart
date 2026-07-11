@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../../models/order_model.dart';
 import '../config/env_config.dart';
+import 'session_guard.dart';
 import 'token_store.dart';
 
 /// Order API Service for managing order backend API requests
@@ -68,6 +69,7 @@ class OrderApiService {
           throw Exception(jsonData['message'] ?? 'Failed to load orders');
         }
       } else {
+        SessionGuard.handleUnauthorized(response.statusCode);
         throw Exception(
             'API Error: ${response.statusCode} - ${response.reasonPhrase}');
       }
@@ -104,6 +106,7 @@ class OrderApiService {
         }
         throw Exception(jsonData['message'] ?? 'Failed to update order status');
       } else {
+        SessionGuard.handleUnauthorized(response.statusCode);
         throw Exception(
             'API Error: ${response.statusCode} - ${response.reasonPhrase}');
       }
@@ -142,6 +145,7 @@ class OrderApiService {
         throw Exception(
             jsonData['message'] ?? 'Failed to update payment status');
       } else {
+        SessionGuard.handleUnauthorized(response.statusCode);
         throw Exception(
             'API Error: ${response.statusCode} - ${response.reasonPhrase}');
       }

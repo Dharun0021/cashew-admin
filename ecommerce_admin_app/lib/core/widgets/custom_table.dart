@@ -59,14 +59,15 @@ class CustomTable extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        // Horizontal scroll container to prevent table overflows
+        // Vertical scroll for long tables, horizontal scroll to prevent overflows
         return SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minWidth: constraints.maxWidth,
-            ),
-            child: DataTable(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minWidth: constraints.maxWidth,
+              ),
+              child: DataTable(
               headingRowColor: WidgetStateProperty.all(AppColors.background),
               dataRowMinHeight: 56,
               dataRowMaxHeight: 72,
@@ -112,6 +113,7 @@ class CustomTable extends StatelessWidget {
                   }),
                 );
               }),
+              ),
             ),
           ),
         );

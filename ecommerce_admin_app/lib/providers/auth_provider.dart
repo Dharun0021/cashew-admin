@@ -6,8 +6,8 @@ class AuthProvider extends ChangeNotifier {
   final AuthApiService _authApi = AuthApiService();
 
   bool _isLoading = false;
-  String _adminName = 'Cashew Admin';
-  String _adminEmail = '';
+  String _adminName = TokenStore.adminName ?? 'Cashew Admin';
+  String _adminEmail = TokenStore.adminEmail ?? '';
   String? _errorMessage;
 
   bool get isAuthenticated => TokenStore.isAuthenticated;
@@ -26,6 +26,7 @@ class AuthProvider extends ChangeNotifier {
     if (result.success) {
       _adminName = result.name ?? 'Cashew Admin';
       _adminEmail = result.email ?? email.trim();
+      TokenStore.setProfile(name: _adminName, email: _adminEmail);
     } else {
       _errorMessage = result.message;
     }
@@ -37,6 +38,7 @@ class AuthProvider extends ChangeNotifier {
 
   void logout() {
     TokenStore.clear();
+    _adminName = 'Cashew Admin';
     _adminEmail = '';
     _errorMessage = null;
     notifyListeners();

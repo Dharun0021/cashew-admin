@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../core/constants/app_colors.dart';
+import '../core/services/session_guard.dart';
 import '../widgets/responsive_layout.dart';
 import '../widgets/sidebar_navigation.dart';
 import '../widgets/header_bar.dart';
@@ -82,6 +83,10 @@ class _MainLayoutState extends State<MainLayout> {
 
   @override
   Widget build(BuildContext context) {
+    if (SessionGuard.requireAuth(context)) {
+      return const Scaffold(body: SizedBox.shrink());
+    }
+
     final isMobile = ResponsiveLayout.isMobile(context);
 
     if (isMobile) {

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../config/env_config.dart';
 import 'image_upload_service.dart';
+import 'session_guard.dart';
 import 'token_store.dart';
 
 /// Multipart API Service for handling file uploads
@@ -96,6 +97,7 @@ class MultipartApiService {
         _log('Upload successful: $jsonData');
         return jsonData;
       } else {
+        SessionGuard.handleUnauthorized(response.statusCode);
         throw Exception('Upload failed: ${response.statusCode} - ${response.reasonPhrase}');
       }
     } catch (e) {
@@ -151,6 +153,7 @@ class MultipartApiService {
         _log('Upload successful: $jsonData');
         return jsonData;
       } else {
+        SessionGuard.handleUnauthorized(response.statusCode);
         throw Exception('Upload failed: ${response.statusCode} - ${response.reasonPhrase}');
       }
     } catch (e) {

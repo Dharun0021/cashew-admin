@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'core/services/session_guard.dart';
+import 'core/services/token_store.dart';
 import 'core/theme/app_theme.dart';
 import 'routes/app_routes.dart';
 
@@ -11,7 +13,9 @@ import 'providers/order_provider.dart';
 import 'providers/customer_provider.dart';
 import 'providers/notification_provider.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await TokenStore.init();
   runApp(const MyApp());
 }
 
@@ -30,10 +34,12 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => NotificationProvider()),
       ],
       child: MaterialApp(
+        navigatorKey: SessionGuard.navigatorKey,
         title: 'Cashew Admin Portal',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,
-        initialRoute: AppRoutes.login,
+        initialRoute:
+            TokenStore.isAuthenticated ? AppRoutes.dashboard : AppRoutes.login,
         routes: AppRoutes.routes,
       ),
     );
