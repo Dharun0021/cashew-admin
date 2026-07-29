@@ -1,49 +1,54 @@
 import 'package:flutter/material.dart';
-import '../core/services/mock_api_service.dart';
+import '../core/services/auth_api_service.dart';
+import '../core/services/token_store.dart';
 
 class AuthProvider extends ChangeNotifier {
-  bool _isAuthenticated = false;
-  bool _isLoading = false;
-  String _adminName = 'Cashew Admin Manager';
-  String _adminEmail = 'admin@cashew.com';
+  final AuthApiService _authApi = AuthApiService();
 
-  bool get isAuthenticated => _isAuthenticated;
+  bool _isLoading = false;
+  String _adminName = TokenStore.adminName ?? 'Cashew Admin';
+  String _adminEmail = TokenStore.adminEmail ?? '';
+  String? _errorMessage;
+
+  bool get isAuthenticated => TokenStore.isAuthenticated;
   bool get isLoading => _isLoading;
   String get adminName => _adminName;
   String get adminEmail => _adminEmail;
+  String? get errorMessage => _errorMessage;
 
   Future<bool> login(String email, String password) async {
     _isLoading = true;
+    _errorMessage = null;
     notifyListeners();
 
-    await MockApiService.simulateNetworkCall();
+    final result = await _authApi.login(email, password);
 
-    if (email.trim() == 'admin@cashew.com' && password == 'admin123') {
-      _isAuthenticated = true;
-      _isLoading = false;
-      notifyListeners();
-      return true;
+    if (result.success) {
+      _adminName = result.name ?? 'Cashew Admin';
+      _adminEmail = result.email ?? email.trim();
+      TokenStore.setProfile(name: _adminName, email: _adminEmail);
+    } else {
+      _errorMessage = result.message;
     }
 
     _isLoading = false;
     notifyListeners();
-    return false;
+    return result.success;
   }
 
   void logout() {
-    _isAuthenticated = false;
+    TokenStore.clear();
+    _adminName = 'Cashew Admin';
+    _adminEmail = '';
+    _errorMessage = null;
     notifyListeners();
   }
 
+  /// Updates the locally displayed admin name/email only.
+  /// (Editing backend admin credentials is not exposed from the app.)
   Future<void> updateProfile(String name, String email) async {
-    _isLoading = true;
-    notifyListeners();
-
-    await MockApiService.simulateNetworkCall();
-
     _adminName = name;
     _adminEmail = email;
-    _isLoading = false;
     notifyListeners();
   }
 }

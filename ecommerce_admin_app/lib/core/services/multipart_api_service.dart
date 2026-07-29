@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../config/env_config.dart';
 import 'image_upload_service.dart';
+import 'session_guard.dart';
+import 'token_store.dart';
 
 /// Multipart API Service for handling file uploads
 class MultipartApiService {
@@ -52,6 +54,12 @@ class MultipartApiService {
       // Create multipart request
       final request = http.MultipartRequest(method, Uri.parse(url));
 
+      // Attach admin auth token (multipart sets its own Content-Type)
+      final token = TokenStore.token;
+      if (token != null && token.isNotEmpty) {
+        request.headers['Authorization'] = 'Bearer $token';
+      }
+
       // Add additional fields
       additionalFields.forEach((key, value) {
         request.fields[key] = value;
@@ -89,6 +97,7 @@ class MultipartApiService {
         _log('Upload successful: $jsonData');
         return jsonData;
       } else {
+        SessionGuard.handleUnauthorized(response.statusCode);
         throw Exception('Upload failed: ${response.statusCode} - ${response.reasonPhrase}');
       }
     } catch (e) {
@@ -128,10 +137,7 @@ class MultipartApiService {
       final response = await http
           .post(
             Uri.parse(url),
-            headers: {
-              'Content-Type': 'application/json',
-              'Accept': 'application/json',
-            },
+            headers: TokenStore.authHeaders(),
             body: jsonEncode(data),
           )
           .timeout(
@@ -147,6 +153,7 @@ class MultipartApiService {
         _log('Upload successful: $jsonData');
         return jsonData;
       } else {
+        SessionGuard.handleUnauthorized(response.statusCode);
         throw Exception('Upload failed: ${response.statusCode} - ${response.reasonPhrase}');
       }
     } catch (e) {

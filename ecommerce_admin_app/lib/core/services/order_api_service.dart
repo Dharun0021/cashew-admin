@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../../models/order_model.dart';
 import '../config/env_config.dart';
+import 'session_guard.dart';
+import 'token_store.dart';
 
 /// Order API Service for managing order backend API requests
 class OrderApiService {
@@ -45,10 +47,7 @@ class OrderApiService {
       final response = await http
           .get(
             uri,
-            headers: {
-              'Content-Type': 'application/json',
-              'Accept': 'application/json',
-            },
+            headers: TokenStore.authHeaders(),
           )
           .timeout(
             Duration(seconds: EnvConfig.apiTimeout),
@@ -70,6 +69,7 @@ class OrderApiService {
           throw Exception(jsonData['message'] ?? 'Failed to load orders');
         }
       } else {
+        SessionGuard.handleUnauthorized(response.statusCode);
         throw Exception(
             'API Error: ${response.statusCode} - ${response.reasonPhrase}');
       }
@@ -89,10 +89,7 @@ class OrderApiService {
       final response = await http
           .put(
             Uri.parse(url),
-            headers: {
-              'Content-Type': 'application/json',
-              'Accept': 'application/json',
-            },
+            headers: TokenStore.authHeaders(),
             body: jsonEncode({'status': status}),
           )
           .timeout(
@@ -109,6 +106,7 @@ class OrderApiService {
         }
         throw Exception(jsonData['message'] ?? 'Failed to update order status');
       } else {
+        SessionGuard.handleUnauthorized(response.statusCode);
         throw Exception(
             'API Error: ${response.statusCode} - ${response.reasonPhrase}');
       }
@@ -129,10 +127,7 @@ class OrderApiService {
       final response = await http
           .put(
             Uri.parse(url),
-            headers: {
-              'Content-Type': 'application/json',
-              'Accept': 'application/json',
-            },
+            headers: TokenStore.authHeaders(),
             body: jsonEncode({'paymentStatus': paymentStatus}),
           )
           .timeout(
@@ -150,6 +145,7 @@ class OrderApiService {
         throw Exception(
             jsonData['message'] ?? 'Failed to update payment status');
       } else {
+        SessionGuard.handleUnauthorized(response.statusCode);
         throw Exception(
             'API Error: ${response.statusCode} - ${response.reasonPhrase}');
       }
