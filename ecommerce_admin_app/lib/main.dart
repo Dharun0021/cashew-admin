@@ -10,6 +10,9 @@ import 'providers/product_provider.dart';
 import 'providers/order_provider.dart';
 import 'providers/customer_provider.dart';
 import 'providers/notification_provider.dart';
+import 'providers/offer_provider.dart';
+import 'providers/combo_provider.dart';
+import 'providers/deal_provider.dart';
 
 void main() {
   runApp(const MyApp());
@@ -28,6 +31,9 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => OrderProvider()),
         ChangeNotifierProvider(create: (_) => CustomerProvider()),
         ChangeNotifierProvider(create: (_) => NotificationProvider()),
+        ChangeNotifierProvider(create: (_) => OfferProvider()),
+        ChangeNotifierProvider(create: (_) => ComboProvider()),
+        ChangeNotifierProvider(create: (_) => DealProvider()),
       ],
       child: MaterialApp(
         title: 'Cashew Admin Portal',

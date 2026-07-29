@@ -14,6 +14,9 @@ import '../features/orders/orders_screen.dart';
 import '../features/customers/customers_screen.dart';
 import '../features/notifications/notifications_screen.dart';
 import '../features/settings/settings_screen.dart';
+import '../features/offers/offers_screen.dart';
+import '../features/combo_packs/combo_packs_screen.dart';
+import '../features/deals/deals_screen.dart';
 
 // Providers
 import '../providers/category_provider.dart';
@@ -21,6 +24,9 @@ import '../providers/product_provider.dart';
 import '../providers/order_provider.dart';
 import '../providers/customer_provider.dart';
 import '../providers/notification_provider.dart';
+import '../providers/offer_provider.dart';
+import '../providers/combo_provider.dart';
+import '../providers/deal_provider.dart';
 
 class MainLayout extends StatefulWidget {
   const MainLayout({Key? key}) : super(key: key);
@@ -42,6 +48,9 @@ class _MainLayoutState extends State<MainLayout> {
     'Customer Database',
     'Notification Broadcasts',
     'Application Settings',
+    'Offer Campaigns',
+    'Combo Packs',
+    'Deals of the Day',
   ];
 
   @override
@@ -54,6 +63,9 @@ class _MainLayoutState extends State<MainLayout> {
       Provider.of<OrderProvider>(context, listen: false).loadOrders();
       Provider.of<CustomerProvider>(context, listen: false).loadCustomers();
       Provider.of<NotificationProvider>(context, listen: false).loadNotifications();
+      Provider.of<OfferProvider>(context, listen: false).loadOffers();
+      Provider.of<ComboProvider>(context, listen: false).loadCombos();
+      Provider.of<DealProvider>(context, listen: false).loadDeals();
     });
   }
 
@@ -75,6 +87,12 @@ class _MainLayoutState extends State<MainLayout> {
         return const NotificationsScreen();
       case 7:
         return const SettingsScreen();
+      case 8:
+        return const OffersScreen();
+      case 9:
+        return const ComboPacksScreen();
+      case 10:
+        return const DealsScreen();
       default:
         return const DashboardScreen();
     }
