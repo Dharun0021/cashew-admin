@@ -18,6 +18,7 @@ import '../features/settings/settings_screen.dart';
 import '../features/offers/offers_screen.dart';
 import '../features/combo_packs/combo_packs_screen.dart';
 import '../features/deals/deals_screen.dart';
+import '../features/courier_numbers/screens/courier_numbers_screen.dart';
 
 // Providers
 import '../providers/category_provider.dart';
@@ -52,6 +53,7 @@ class _MainLayoutState extends State<MainLayout> {
     'Offer Campaigns',
     'Combo Packs',
     'Deals of the Day',
+    'Courier Numbers Management',
   ];
 
   @override
@@ -94,6 +96,8 @@ class _MainLayoutState extends State<MainLayout> {
         return const ComboPacksScreen();
       case 10:
         return const DealsScreen();
+      case 11:
+        return const CourierNumbersScreen();
       default:
         return const DashboardScreen();
     }

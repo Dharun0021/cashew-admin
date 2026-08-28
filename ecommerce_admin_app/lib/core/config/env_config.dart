@@ -14,10 +14,9 @@ class EnvConfig {
     const override = String.fromEnvironment('API_BASE_URL', defaultValue: '');
     if (override.isNotEmpty) return override;
     if (isProduction) {
-      // TODO: replace with your production API domain (must be HTTPS).
-      return 'https://api.yourdomain.com/api';
+      return 'https://cashnew-backend-1.onrender.com/api';
     }
-    return 'http://localhost:5001/api'; // Local dev only
+    return 'https://cashnew-backend-1.onrender.com/api'; // Default backend API
   }
 
   // Category Endpoints

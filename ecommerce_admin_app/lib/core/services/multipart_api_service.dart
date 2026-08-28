@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
 import '../config/env_config.dart';
 import 'image_upload_service.dart';
 import 'session_guard.dart';
@@ -68,17 +69,31 @@ class MultipartApiService {
 
       // Add image file if present
       if (imageFile != null) {
+        final fileName = _imageUploadService.getImageFileName(imageFile);
+        final ext = fileName.split('.').last.toLowerCase();
+        MediaType mediaType;
+        if (ext == 'png') {
+          mediaType = MediaType('image', 'png');
+        } else if (ext == 'webp') {
+          mediaType = MediaType('image', 'webp');
+        } else if (ext == 'gif') {
+          mediaType = MediaType('image', 'gif');
+        } else {
+          mediaType = MediaType('image', 'jpeg');
+        }
+
         final imageStream = http.ByteStream(imageFile.openRead());
         final imageLength = await imageFile.length();
         final multipartFile = http.MultipartFile(
           fieldName,
           imageStream,
           imageLength,
-          filename: _imageUploadService.getImageFileName(imageFile),
+          filename: fileName,
+          contentType: mediaType,
         );
 
         request.files.add(multipartFile);
-        _log('Image file added to request');
+        _log('Image file added to request with content-type: ${mediaType.mimeType}');
       }
 
       // Send request
@@ -98,7 +113,18 @@ class MultipartApiService {
         return jsonData;
       } else {
         SessionGuard.handleUnauthorized(response.statusCode);
-        throw Exception('Upload failed: ${response.statusCode} - ${response.reasonPhrase}');
+        String errorMessage = 'Upload failed (${response.statusCode})';
+        try {
+          final errJson = jsonDecode(response.body);
+          if (errJson is Map && errJson['message'] != null) {
+            errorMessage = errJson['message'].toString();
+          }
+        } catch (_) {
+          if (response.reasonPhrase != null && response.reasonPhrase!.isNotEmpty) {
+            errorMessage = '$errorMessage: ${response.reasonPhrase}';
+          }
+        }
+        throw Exception(errorMessage);
       }
     } catch (e) {
       _log('Upload error: $e');

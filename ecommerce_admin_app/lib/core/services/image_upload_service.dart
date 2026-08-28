@@ -125,9 +125,9 @@ class ImageUploadService {
 
   /// Get image file name
   String getImageFileName(File imageFile) {
-    final name = imageFile.path.split('/').last;
+    final name = imageFile.path.replaceAll('\\', '/').split('/').last;
     print('[ImagePicker] Image name: $name');
-    return name;
+    return name.isNotEmpty ? name : 'image_${DateTime.now().millisecondsSinceEpoch}.jpg';
   }
 
   /// Validate image size (max 5MB)
