@@ -1,29 +1,36 @@
 import 'package:flutter/material.dart';
 import '../models/notification_model.dart';
-import '../core/constants/app_constants.dart';
-import '../core/services/mock_api_service.dart';
+import '../core/config/env_config.dart';
+import '../core/services/api_service.dart';
 
 class NotificationProvider extends ChangeNotifier {
+  final ApiService _apiService = ApiService();
   List<NotificationModel> _notifications = [];
   bool _isLoading = false;
+  String _errorMessage = '';
 
   bool get isLoading => _isLoading;
+  String get errorMessage => _errorMessage;
   List<NotificationModel> get notifications => _notifications;
 
-  Future<void> loadNotifications() async {
-    if (_notifications.isNotEmpty) return;
+  Future<void> loadNotifications({bool forceRefresh = false}) async {
+    if (!forceRefresh && (_notifications.isNotEmpty || _isLoading)) return;
 
     _isLoading = true;
+    _errorMessage = '';
     notifyListeners();
 
-    await MockApiService.simulateNetworkCall();
-
-    _notifications = AppConstants.mockNotifications
-        .map((n) => NotificationModel.fromJson(n))
-        .toList();
-
-    _isLoading = false;
-    notifyListeners();
+    try {
+      _notifications = await _apiService.get<NotificationModel>(
+        EnvConfig.listNotificationsEndpoint,
+        NotificationModel.fromJson,
+      );
+    } catch (e) {
+      _errorMessage = e.toString();
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
   }
 
   Future<void> sendNotification({
@@ -33,22 +40,27 @@ class NotificationProvider extends ChangeNotifier {
     required String targetGroup,
   }) async {
     _isLoading = true;
+    _errorMessage = '';
     notifyListeners();
 
-    await MockApiService.simulateNetworkCall();
-
-    final newNotification = NotificationModel(
-      id: 'n${_notifications.length + 1}',
-      title: title,
-      body: body,
-      type: type,
-      targetGroup: targetGroup,
-      sentDate: DateTime.now().toIso8601String(),
-      status: type.contains('Template') ? 'Template Active' : 'Sent',
-    );
-
-    _notifications.insert(0, newNotification); // Show newest first
-    _isLoading = false;
-    notifyListeners();
+    try {
+      final created = await _apiService.post<NotificationModel>(
+        '${EnvConfig.apiBaseUrl}/notification/send',
+        {
+          'title': title,
+          'body': body,
+          'type': type,
+          'targetGroup': targetGroup,
+        },
+        NotificationModel.fromJson,
+      );
+      _notifications.insert(0, created);
+    } catch (e) {
+      _errorMessage = e.toString();
+      rethrow;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
   }
 }

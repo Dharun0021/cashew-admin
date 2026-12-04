@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../core/config/env_config.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/custom_card.dart';
@@ -52,7 +53,7 @@ class DashboardScreen extends StatelessWidget {
                 title: 'Total Revenue',
                 value: Formatters.formatCurrency(orderProvider.totalRevenue),
                 icon: Icons.monetization_on_outlined,
-                changeText: '+14.2%',
+                changeText: '${orderProvider.deliveredOrders.length} delivered',
                 isPositiveChange: true,
                 iconColor: Colors.deepPurple,
                 iconBgColor: Colors.deepPurple.shade50,
@@ -61,7 +62,7 @@ class DashboardScreen extends StatelessWidget {
                 title: 'Total Orders',
                 value: orderProvider.totalOrdersCount.toString(),
                 icon: Icons.shopping_cart_outlined,
-                changeText: '+8.4%',
+                changeText: '${orderProvider.pendingOrders.length} pending',
                 isPositiveChange: true,
                 iconColor: Colors.blue,
                 iconBgColor: Colors.blue.shade50,
@@ -70,7 +71,7 @@ class DashboardScreen extends StatelessWidget {
                 title: 'Products in Catalog',
                 value: productProvider.allProducts.length.toString(),
                 icon: Icons.shopping_bag_outlined,
-                changeText: '+4.1%',
+                changeText: '${productProvider.allProducts.where((p) => p.stock > 0).length} in stock',
                 isPositiveChange: true,
                 iconColor: AppColors.primary,
                 iconBgColor: const Color(0xFFFEF3C7),
@@ -79,7 +80,7 @@ class DashboardScreen extends StatelessWidget {
                 title: 'Categories',
                 value: categoryProvider.categories.length.toString(),
                 icon: Icons.grid_view_outlined,
-                changeText: '+12.5%',
+                changeText: 'Active catalog',
                 isPositiveChange: true,
                 iconColor: Colors.teal,
                 iconBgColor: Colors.teal.shade50,
@@ -252,6 +253,8 @@ class DashboardScreen extends StatelessWidget {
                         product.image,
                         width: 40,
                         height: 40,
+                        cacheWidth: 120,
+                        cacheHeight: 120,
                         fit: BoxFit.cover,
                         errorBuilder: (context, _, __) => Container(
                           width: 40,
@@ -313,12 +316,13 @@ class DashboardScreen extends StatelessWidget {
   }
 
   Widget _buildQuickLinks(BuildContext context) {
+    final orderProvider = Provider.of<OrderProvider>(context, listen: false);
     return CustomCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'Quick Integrations',
+            'System Status',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
@@ -328,22 +332,22 @@ class DashboardScreen extends StatelessWidget {
           const SizedBox(height: 16),
           _buildQuickLinkItem(
             icon: Icons.api_outlined,
-            title: 'API Gateway Status',
-            subtitle: 'Mock API sandbox online',
+            title: 'Backend API Endpoint',
+            subtitle: EnvConfig.apiBaseUrl,
             color: Colors.blue,
           ),
           const Divider(height: 24),
           _buildQuickLinkItem(
-            icon: Icons.webhook_outlined,
-            title: 'Webhook Endpoints',
-            subtitle: '0 connected webhooks',
+            icon: Icons.local_shipping_outlined,
+            title: 'Active Shipments',
+            subtitle: '${orderProvider.shippedOrders.length} shipped • ${orderProvider.packedOrders.length} packed',
             color: Colors.purple,
           ),
           const Divider(height: 24),
           _buildQuickLinkItem(
             icon: Icons.shield_outlined,
-            title: 'Security Compliance',
-            subtitle: 'SSL active, M3 standards met',
+            title: 'Environment Mode',
+            subtitle: EnvConfig.isProduction ? 'Production' : 'Local Development',
             color: Colors.green,
           ),
         ],

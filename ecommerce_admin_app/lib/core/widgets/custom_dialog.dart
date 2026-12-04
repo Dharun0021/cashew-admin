@@ -28,6 +28,7 @@ class CustomDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Dialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       elevation: 0,
       backgroundColor: AppColors.surface,
@@ -53,22 +54,27 @@ class CustomDialog extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 24),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  CustomButton(
-                    text: secondaryButtonText,
-                    type: CustomButtonType.text,
-                    onPressed: isLoading ? null : (onSecondaryPressed ?? () => Navigator.pop(context)),
-                  ),
-                  const SizedBox(width: 12),
-                  CustomButton(
-                    text: primaryButtonText,
-                    isLoading: isLoading,
-                    customColor: isDestructive ? AppColors.error : null,
-                    onPressed: onPrimaryPressed,
-                  ),
-                ],
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  alignment: WrapAlignment.end,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    CustomButton(
+                      text: secondaryButtonText,
+                      type: CustomButtonType.text,
+                      onPressed: isLoading ? null : (onSecondaryPressed ?? () => Navigator.pop(context)),
+                    ),
+                    CustomButton(
+                      text: primaryButtonText,
+                      isLoading: isLoading,
+                      customColor: isDestructive ? AppColors.error : null,
+                      onPressed: onPrimaryPressed,
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

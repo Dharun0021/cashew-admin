@@ -92,13 +92,8 @@ class OrderProvider extends ChangeNotifier {
       }
     } catch (e) {
       _errorMessage = e.toString();
-      print('Error updating order status: $e');
-      // Fallback: update locally even if API fails
-      final index = _orders.indexWhere((o) => o.id == id);
-      if (index != -1) {
-        _orders[index] = _orders[index].copyWith(status: status);
-        notifyListeners();
-      }
+      notifyListeners();
+      rethrow;
     }
   }
 
@@ -116,13 +111,8 @@ class OrderProvider extends ChangeNotifier {
       }
     } catch (e) {
       _errorMessage = e.toString();
-      print('Error updating payment status: $e');
-      // Fallback: update locally even if API fails
-      final index = _orders.indexWhere((o) => o.id == id);
-      if (index != -1) {
-        _orders[index] = _orders[index].copyWith(paymentStatus: paymentStatus);
-        notifyListeners();
-      }
+      notifyListeners();
+      rethrow;
     }
   }
 }

@@ -5,6 +5,7 @@ import '../../core/widgets/custom_button.dart';
 import '../../core/widgets/custom_card.dart';
 import '../../core/widgets/custom_table.dart';
 import '../../core/widgets/custom_dialog.dart';
+import '../../core/widgets/bulk_upload_dialog.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../providers/offer_provider.dart';
 import 'offer_form_screen.dart';
@@ -101,15 +102,38 @@ class _OffersScreenState extends State<OffersScreen> {
         children: [
           Align(
             alignment: Alignment.centerRight,
-            child: CustomButton(
-              text: 'Add Offer',
-              icon: Icons.add,
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const OfferFormScreen()),
-                );
-              },
+            child: Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                CustomButton(
+                  text: 'Bulk Upload',
+                  icon: Icons.upload_file_outlined,
+                  type: CustomButtonType.secondary,
+                  onPressed: () {
+                    showDialog(
+                      context: context,
+                      builder: (_) => BulkUploadDialog(
+                        title: 'Bulk Upload Offers',
+                        templateFileName: 'offers_template.csv',
+                        sampleCsv: 'offerHeading,code,discount,description,validTill,isActive,image\nFestive Cashew Sale,FESTIVE15,15% OFF,Flat 15% off on all cashew packs,2026-12-31,true,',
+                        endpointPath: '/bulk/offers',
+                        onSuccess: () => Provider.of<OfferProvider>(context, listen: false).loadOffers(),
+                      ),
+                    );
+                  },
+                ),
+                CustomButton(
+                  text: 'Add Offer',
+                  icon: Icons.add,
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) => const OfferFormScreen()),
+                    );
+                  },
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 24),

@@ -180,27 +180,68 @@ class ProductProvider extends ChangeNotifier {
 
   Future<void> toggleFeatured(String id) async {
     final index = _products.indexWhere((p) => p.id == id);
-    if (index != -1) {
-      final updated = _products[index].copyWith(isFeatured: !_products[index].isFeatured);
-      _products[index] = updated;
+    if (index == -1) return;
+
+    final previous = _products[index];
+    final nextFeatured = !previous.isFeatured;
+    _products[index] = previous.copyWith(isFeatured: nextFeatured);
+    notifyListeners();
+
+    try {
+      await apiService.updateProduct(
+        id: previous.id,
+        productName: previous.name,
+        categoryId: previous.categoryId,
+        description: previous.description,
+        amount: previous.price,
+        discountAmount: previous.discountPrice ?? 0.0,
+        inStock: previous.stock > 0,
+        isFeatured: nextFeatured,
+        stock: previous.stock,
+        kg: previous.kg,
+      );
+    } catch (e) {
+      _products[index] = previous;
+      _errorMessage = e.toString();
       notifyListeners();
     }
   }
 
   Future<void> updateStock(String id, int newStock) async {
     final index = _products.indexWhere((p) => p.id == id);
-    if (index != -1) {
-      String newStatus = _products[index].status;
-      if (newStock <= 0) {
-        newStatus = 'Out of Stock';
-      } else if (_products[index].status == 'Out of Stock') {
-        newStatus = 'Active';
-      }
+    if (index == -1) return;
 
-      _products[index] = _products[index].copyWith(
-        stock: newStock,
-        status: newStatus,
+    final previous = _products[index];
+    final safeStock = newStock < 0 ? 0 : newStock;
+    String newStatus = previous.status;
+    if (safeStock <= 0) {
+      newStatus = 'Out of Stock';
+    } else if (previous.status == 'Out of Stock') {
+      newStatus = 'Active';
+    }
+
+    _products[index] = previous.copyWith(
+      stock: safeStock,
+      status: newStatus,
+    );
+    notifyListeners();
+
+    try {
+      await apiService.updateProduct(
+        id: previous.id,
+        productName: previous.name,
+        categoryId: previous.categoryId,
+        description: previous.description,
+        amount: previous.price,
+        discountAmount: previous.discountPrice ?? 0.0,
+        inStock: safeStock > 0,
+        isFeatured: previous.isFeatured,
+        stock: safeStock,
+        kg: previous.kg,
       );
+    } catch (e) {
+      _products[index] = previous;
+      _errorMessage = e.toString();
       notifyListeners();
     }
   }

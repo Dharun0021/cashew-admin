@@ -29,6 +29,14 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   String _waTemplate = 'Order Shipment Notification Template';
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<NotificationProvider>(context, listen: false).loadNotifications();
+    });
+  }
+
+  @override
   void dispose() {
     _pushTitleController.dispose();
     _pushBodyController.dispose();

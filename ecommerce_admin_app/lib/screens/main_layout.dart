@@ -19,16 +19,12 @@ import '../features/offers/offers_screen.dart';
 import '../features/combo_packs/combo_packs_screen.dart';
 import '../features/deals/deals_screen.dart';
 import '../features/courier_numbers/screens/courier_numbers_screen.dart';
+import '../features/reports/reports_screen.dart';
 
 // Providers
 import '../providers/category_provider.dart';
 import '../providers/product_provider.dart';
 import '../providers/order_provider.dart';
-import '../providers/customer_provider.dart';
-import '../providers/notification_provider.dart';
-import '../providers/offer_provider.dart';
-import '../providers/combo_provider.dart';
-import '../providers/deal_provider.dart';
 
 class MainLayout extends StatefulWidget {
   const MainLayout({Key? key}) : super(key: key);
@@ -39,6 +35,23 @@ class MainLayout extends StatefulWidget {
 
 class _MainLayoutState extends State<MainLayout> {
   int _selectedIndex = 0;
+  final Set<int> _visitedTabs = {0};
+
+  static const List<Widget> _tabScreens = [
+    DashboardScreen(),
+    CategoriesScreen(),
+    ProductsScreen(),
+    InventoryScreen(),
+    OrdersScreen(),
+    CustomersScreen(),
+    NotificationsScreen(),
+    SettingsScreen(),
+    OffersScreen(),
+    ComboPacksScreen(),
+    DealsScreen(),
+    CourierNumbersScreen(),
+    ReportsScreen(),
+  ];
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
   final List<String> _pageTitles = [
@@ -54,53 +67,29 @@ class _MainLayoutState extends State<MainLayout> {
     'Combo Packs',
     'Deals of the Day',
     'Courier Numbers Management',
+    'Business Reports & Export',
   ];
 
   @override
   void initState() {
     super.initState();
-    // Prefetch all data to display rich mock numbers instantly
+    // Prefetch only Dashboard providers on startup to avoid saturating mobile network/UI
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<CategoryProvider>(context, listen: false).loadCategories();
       Provider.of<ProductProvider>(context, listen: false).loadProducts();
       Provider.of<OrderProvider>(context, listen: false).loadOrders();
-      Provider.of<CustomerProvider>(context, listen: false).loadCustomers();
-      Provider.of<NotificationProvider>(context, listen: false).loadNotifications();
-      Provider.of<OfferProvider>(context, listen: false).loadOffers();
-      Provider.of<ComboProvider>(context, listen: false).loadCombos();
-      Provider.of<DealProvider>(context, listen: false).loadDeals();
     });
   }
 
   Widget _buildSelectedScreen() {
-    switch (_selectedIndex) {
-      case 0:
-        return const DashboardScreen();
-      case 1:
-        return const CategoriesScreen();
-      case 2:
-        return const ProductsScreen();
-      case 3:
-        return const InventoryScreen();
-      case 4:
-        return const OrdersScreen();
-      case 5:
-        return const CustomersScreen();
-      case 6:
-        return const NotificationsScreen();
-      case 7:
-        return const SettingsScreen();
-      case 8:
-        return const OffersScreen();
-      case 9:
-        return const ComboPacksScreen();
-      case 10:
-        return const DealsScreen();
-      case 11:
-        return const CourierNumbersScreen();
-      default:
-        return const DashboardScreen();
-    }
+    _visitedTabs.add(_selectedIndex);
+    return IndexedStack(
+      index: _selectedIndex,
+      children: List<Widget>.generate(
+        _tabScreens.length,
+        (i) => _visitedTabs.contains(i) ? _tabScreens[i] : const SizedBox.shrink(),
+      ),
+    );
   }
 
   @override

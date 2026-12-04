@@ -80,14 +80,14 @@ class OrderApiService {
   }
 
   /// Update order status (Admin)
-  /// PUT: /api/order/admin/:orderId/status
+  /// PATCH: /api/order/admin/:orderId/status
   Future<OrderModel> updateOrderStatus(String orderId, String status) async {
     try {
       final url = '${EnvConfig.updateOrderStatusEndpoint}/$orderId/status';
-      _log('PUT Request to: $url');
+      _log('PATCH Request to: $url');
 
       final response = await http
-          .put(
+          .patch(
             Uri.parse(url),
             headers: TokenStore.authHeaders(),
             body: jsonEncode({'status': status}),
@@ -117,15 +117,15 @@ class OrderApiService {
   }
 
   /// Update payment status (Admin)
-  /// PUT: /api/order/admin/:orderId/payment
+  /// PATCH: /api/order/admin/:orderId/payment-status
   Future<OrderModel> updatePaymentStatus(
       String orderId, String paymentStatus) async {
     try {
-      final url = '${EnvConfig.updateOrderStatusEndpoint}/$orderId/payment';
-      _log('PUT Request to: $url');
+      final url = '${EnvConfig.updateOrderStatusEndpoint}/$orderId/payment-status';
+      _log('PATCH Request to: $url');
 
       final response = await http
-          .put(
+          .patch(
             Uri.parse(url),
             headers: TokenStore.authHeaders(),
             body: jsonEncode({'paymentStatus': paymentStatus}),

@@ -105,40 +105,50 @@ class _InventoryScreenState extends State<InventoryScreen> {
           // Filtering Header Card
           CustomCard(
             padding: const EdgeInsets.all(16.0),
-            child: Row(
-              children: [
-                Expanded(
-                  flex: 3,
-                  child: CustomTextField(
-                    labelText: 'Search Inventory SKU',
-                    hintText: 'Search by product name, barcode SKU...',
-                    controller: _searchController,
-                    prefixIcon: const Icon(Icons.search, size: 20, color: AppColors.textLight),
-                    onChanged: (val) {
-                      setState(() {}); // Trigger filtering update
-                    },
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  flex: 2,
-                  child: DropdownButtonFormField<String>(
-                    value: _stockFilter,
-                    decoration: const InputDecoration(labelText: 'Inventory Status Filter'),
-                    items: const [
-                      DropdownMenuItem(value: 'All', child: Text('All Products')),
-                      DropdownMenuItem(value: 'In Stock', child: Text('Adequately Stocked')),
-                      DropdownMenuItem(value: 'Low Stock', child: Text('Low Stock Warnings')),
-                      DropdownMenuItem(value: 'Out of Stock', child: Text('Out of Stock Alerts')),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final searchField = CustomTextField(
+                  labelText: 'Search Inventory SKU',
+                  hintText: 'Search by product name, barcode SKU...',
+                  controller: _searchController,
+                  prefixIcon: const Icon(Icons.search, size: 20, color: AppColors.textLight),
+                  onChanged: (val) {
+                    setState(() {}); // Trigger filtering update
+                  },
+                );
+                final filterDropdown = DropdownButtonFormField<String>(
+                  value: _stockFilter,
+                  isExpanded: true,
+                  decoration: const InputDecoration(labelText: 'Inventory Status Filter'),
+                  items: const [
+                    DropdownMenuItem(value: 'All', child: Text('All Products', overflow: TextOverflow.ellipsis)),
+                    DropdownMenuItem(value: 'In Stock', child: Text('Adequately Stocked', overflow: TextOverflow.ellipsis)),
+                    DropdownMenuItem(value: 'Low Stock', child: Text('Low Stock Warnings', overflow: TextOverflow.ellipsis)),
+                    DropdownMenuItem(value: 'Out of Stock', child: Text('Out of Stock Alerts', overflow: TextOverflow.ellipsis)),
+                  ],
+                  onChanged: (val) {
+                    setState(() {
+                      _stockFilter = val!;
+                    });
+                  },
+                );
+                if (constraints.maxWidth < 600) {
+                  return Column(
+                    children: [
+                      searchField,
+                      const SizedBox(height: 12),
+                      filterDropdown,
                     ],
-                    onChanged: (val) {
-                      setState(() {
-                        _stockFilter = val!;
-                      });
-                    },
-                  ),
-                ),
-              ],
+                  );
+                }
+                return Row(
+                  children: [
+                    Expanded(flex: 3, child: searchField),
+                    const SizedBox(width: 16),
+                    Expanded(flex: 2, child: filterDropdown),
+                  ],
+                );
+              },
             ),
           ),
           
@@ -156,14 +166,18 @@ class _InventoryScreenState extends State<InventoryScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
-                          'Stock Audit Controls',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
+                        const Flexible(
+                          child: Text(
+                            'Stock Audit Controls',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.textPrimary,
+                            ),
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
+                        const SizedBox(width: 8),
                         Text(
                           'Showing ${filtered.length} entries',
                           style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),

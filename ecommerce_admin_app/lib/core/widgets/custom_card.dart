@@ -41,47 +41,57 @@ class _CustomCardState extends State<CustomCard> {
               color: widget.color == AppColors.primary
                   ? AppColors.primary.withOpacity(0.25)
                   : Colors.black.withOpacity(0.12),
-              blurRadius: 24,
-              offset: const Offset(0, 12),
+              blurRadius: 12,
+              offset: const Offset(0, 6),
             ),
           ]
         : const [
             BoxShadow(
               color: AppColors.cardShadow,
-              blurRadius: 16,
-              offset: Offset(0, 4),
+              blurRadius: 6,
+              offset: Offset(0, 2),
             ),
           ];
 
-    Widget cardContent = AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
-      curve: Curves.easeInOut,
-      transform: Matrix4.translationValues(hoverOffset.dx, hoverOffset.dy, 0),
-      width: widget.width,
-      height: widget.height,
-      padding: widget.padding,
-      decoration: BoxDecoration(
-        color: widget.gradientColors == null ? (widget.color ?? AppColors.surface) : null,
-        gradient: widget.gradientColors != null
-            ? LinearGradient(
-                colors: widget.gradientColors!,
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              )
-            : null,
-        borderRadius: BorderRadius.circular(16),
-        border: widget.borderSide != null
-            ? Border.fromBorderSide(widget.borderSide!)
-            : Border.all(
-                color: widget.enableHoverEffect && _isHovered
-                    ? AppColors.primary.withOpacity(0.5)
-                    : AppColors.border,
-                width: 1,
-              ),
-        boxShadow: hoverShadow,
-      ),
-      child: widget.child,
+    final decoration = BoxDecoration(
+      color: widget.gradientColors == null ? (widget.color ?? AppColors.surface) : null,
+      gradient: widget.gradientColors != null
+          ? LinearGradient(
+              colors: widget.gradientColors!,
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            )
+          : null,
+      borderRadius: BorderRadius.circular(16),
+      border: widget.borderSide != null
+          ? Border.fromBorderSide(widget.borderSide!)
+          : Border.all(
+              color: widget.enableHoverEffect && _isHovered
+                  ? AppColors.primary.withOpacity(0.5)
+                  : AppColors.border,
+              width: 1,
+            ),
+      boxShadow: hoverShadow,
     );
+
+    Widget cardContent = widget.enableHoverEffect
+        ? AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeInOut,
+            transform: Matrix4.translationValues(hoverOffset.dx, hoverOffset.dy, 0),
+            width: widget.width,
+            height: widget.height,
+            padding: widget.padding,
+            decoration: decoration,
+            child: widget.child,
+          )
+        : Container(
+            width: widget.width,
+            height: widget.height,
+            padding: widget.padding,
+            decoration: decoration,
+            child: widget.child,
+          );
 
     if (widget.onTap != null || widget.enableHoverEffect) {
       return MouseRegion(

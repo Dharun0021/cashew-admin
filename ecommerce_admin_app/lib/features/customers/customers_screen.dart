@@ -22,6 +22,14 @@ class _CustomersScreenState extends State<CustomersScreen> {
   final _searchController = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<CustomerProvider>(context, listen: false).loadCustomers();
+    });
+  }
+
+  @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
@@ -56,31 +64,41 @@ class _CustomersScreenState extends State<CustomersScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      CircleAvatar(
-                        radius: 24,
-                        backgroundImage: NetworkImage(customer.avatar),
-                        backgroundColor: AppColors.primary.withOpacity(0.1),
-                        child: customer.avatar.isEmpty
-                            ? Text(customer.name[0].toUpperCase())
-                            : null,
-                      ),
-                      const SizedBox(width: 16),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            customer.name,
-                            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                  Expanded(
+                    child: Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 24,
+                          backgroundImage: customer.avatar.isNotEmpty
+                              ? NetworkImage(customer.avatar)
+                              : null,
+                          backgroundColor: AppColors.primary.withOpacity(0.1),
+                          child: customer.avatar.isEmpty
+                              ? Text(customer.name.isNotEmpty ? customer.name[0].toUpperCase() : 'C')
+                              : null,
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                customer.name,
+                                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              Text(
+                                customer.email,
+                                style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
                           ),
-                          Text(
-                            customer.email,
-                            style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
-                          ),
-                        ],
-                      ),
-                    ],
+                        ),
+                      ],
+                    ),
                   ),
                   IconButton(
                     icon: const Icon(Icons.close),
@@ -92,8 +110,9 @@ class _CustomersScreenState extends State<CustomersScreen> {
               const Divider(height: 32),
 
               // Contact & Stats
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              Wrap(
+                spacing: 24,
+                runSpacing: 12,
                 children: [
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -269,10 +288,12 @@ class _CustomersScreenState extends State<CustomersScreen> {
                                 case 0:
                                   return CircleAvatar(
                                     radius: 18,
-                                    backgroundImage: NetworkImage(customer.avatar),
+                                    backgroundImage: customer.avatar.isNotEmpty
+                                        ? NetworkImage(customer.avatar)
+                                        : null,
                                     backgroundColor: AppColors.primary.withOpacity(0.1),
                                     child: customer.avatar.isEmpty
-                                        ? Text(customer.name[0].toUpperCase())
+                                        ? Text(customer.name.isNotEmpty ? customer.name[0].toUpperCase() : 'C')
                                         : null,
                                   );
                                 case 1:

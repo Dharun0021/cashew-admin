@@ -79,6 +79,7 @@ class SidebarNavigation extends StatelessWidget {
                 _buildNavItem(context, index: 9, icon: Icons.auto_awesome_motion_outlined, label: 'Combo Packs'),
                 _buildNavItem(context, index: 10, icon: Icons.flash_on_outlined, label: 'Deals of the Day'),
                 _buildNavItem(context, index: 11, icon: Icons.confirmation_number_outlined, label: 'Courier Numbers'),
+                _buildNavItem(context, index: 12, icon: Icons.assessment_outlined, label: 'Reports & Excel'),
               ],
             ),
           ),

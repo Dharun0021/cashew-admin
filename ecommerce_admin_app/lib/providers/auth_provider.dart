@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../core/config/env_config.dart';
+import '../core/services/api_service.dart';
 import '../core/services/auth_api_service.dart';
 import '../core/services/token_store.dart';
 
@@ -44,11 +46,26 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Updates the locally displayed admin name/email only.
-  /// (Editing backend admin credentials is not exposed from the app.)
+  /// Updates admin profile via PUT /api/auth/update
   Future<void> updateProfile(String name, String email) async {
-    _adminName = name;
-    _adminEmail = email;
+    _isLoading = true;
+    _errorMessage = null;
     notifyListeners();
+
+    try {
+      await ApiService().put<Map<String, dynamic>>(
+        '${EnvConfig.apiBaseUrl}/auth/update',
+        {'name': name.trim()},
+        (json) => json,
+      );
+      _adminName = name.trim();
+      _adminEmail = email.trim();
+    } catch (e) {
+      _errorMessage = e.toString();
+      rethrow;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
   }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../core/config/env_config.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/widgets/custom_button.dart';
@@ -19,10 +20,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   late TextEditingController _nameController;
   late TextEditingController _emailController;
 
-  bool _darkModeMock = false;
-  bool _emailAlertsMock = true;
-  String _selectedCurrency = 'USD (\$)';
-
   @override
   void initState() {
     super.initState();
@@ -41,14 +38,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void _handleSaveProfile() async {
     if (_profileFormKey.currentState!.validate()) {
       final auth = Provider.of<AuthProvider>(context, listen: false);
-      await auth.updateProfile(
-        _nameController.text.trim(),
-        _emailController.text.trim(),
-      );
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Admin Profile Updated Successfully!')),
+      try {
+        await auth.updateProfile(
+          _nameController.text.trim(),
+          _emailController.text.trim(),
         );
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Admin Profile Updated Successfully!')),
+          );
+        }
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Failed to update profile: $e')),
+          );
+        }
       }
     }
   }
@@ -183,62 +188,36 @@ class _SettingsScreenState extends State<SettingsScreen> {
               Icon(Icons.tune_outlined, color: Colors.blue, size: 24),
               SizedBox(width: 10),
               Text(
-                'Global App Settings',
+                'Platform & Environment',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
               ),
             ],
           ),
           const SizedBox(height: 20),
 
-          // Dark Mode Switch
-          SwitchListTile(
-            title: const Text('Simulate Dark Mode (Dev)', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
-            subtitle: const Text('Toggle local dark UI theme simulation', style: TextStyle(fontSize: 11)),
-            value: _darkModeMock,
-            activeColor: AppColors.primary,
-            onChanged: (val) {
-              setState(() {
-                _darkModeMock = val;
-              });
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Dark Theme simulator updated.')),
-              );
-            },
+          ListTile(
             contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.currency_rupee, color: AppColors.primary),
+            title: const Text('Store Billing Currency', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+            subtitle: const Text('Indian Rupee (INR ₹)', style: TextStyle(fontSize: 12)),
           ),
           const Divider(height: 16),
 
-          // Email Notification Alerts
-          SwitchListTile(
-            title: const Text('Email Stock Alerts', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
-            subtitle: const Text('Get email notifications when inventory is low', style: TextStyle(fontSize: 11)),
-            value: _emailAlertsMock,
-            activeColor: AppColors.primary,
-            onChanged: (val) {
-              setState(() {
-                _emailAlertsMock = val;
-              });
-            },
+          ListTile(
             contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.cloud_done_outlined, color: Colors.green),
+            title: const Text('Backend API Endpoint', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+            subtitle: Text(EnvConfig.apiBaseUrl, style: const TextStyle(fontSize: 12)),
           ),
-          const Divider(height: 24),
+          const Divider(height: 16),
 
-          // Currency Dropdown Selector
-          DropdownButtonFormField<String>(
-            value: _selectedCurrency,
-            decoration: const InputDecoration(labelText: 'Store Billing Currency'),
-            items: const [
-              DropdownMenuItem(value: 'USD (\$)', child: Text('US Dollars (USD)')),
-              DropdownMenuItem(value: 'EUR (€)', child: Text('Euro (EUR)')),
-              DropdownMenuItem(value: 'GBP (£)', child: Text('British Pound (GBP)')),
-            ],
-            onChanged: (val) {
-              setState(() {
-                _selectedCurrency = val!;
-              });
-            },
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.verified_user_outlined, color: Colors.blue),
+            title: const Text('Environment Mode', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+            subtitle: Text(EnvConfig.isProduction ? 'Production' : 'Local Development', style: const TextStyle(fontSize: 12)),
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: 24),
           const Align(
             alignment: Alignment.centerLeft,
             child: Text(

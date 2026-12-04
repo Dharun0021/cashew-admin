@@ -3,8 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 
 class AppTheme {
-  static ThemeData get lightTheme {
-    return ThemeData(
+  static final ThemeData lightTheme = ThemeData(
       useMaterial3: true,
       colorScheme: ColorScheme.light(
         primary: AppColors.primary,
@@ -114,5 +113,4 @@ class AppTheme {
         ),
       ),
     );
-  }
 }

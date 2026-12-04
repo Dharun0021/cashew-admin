@@ -7,6 +7,7 @@ import '../../core/widgets/custom_card.dart';
 import '../../core/widgets/custom_table.dart';
 
 import '../../core/widgets/custom_dialog.dart';
+import '../../core/widgets/bulk_upload_dialog.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../providers/product_provider.dart';
 import 'product_form_screen.dart';
@@ -119,18 +120,41 @@ class _ProductsScreenState extends State<ProductsScreen> {
       padding: const EdgeInsets.all(24.0),
       child: Column(
         children: [
-          // Add Product button - Top Right
+          // Bulk Upload + Add Product buttons - Top Right
           Align(
             alignment: Alignment.centerRight,
-            child: CustomButton(
-              text: 'Add Product',
-              icon: Icons.add,
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const ProductFormScreen()),
-                );
-              },
+            child: Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                CustomButton(
+                  text: 'Bulk Upload',
+                  icon: Icons.upload_file_outlined,
+                  type: CustomButtonType.secondary,
+                  onPressed: () {
+                    showDialog(
+                      context: context,
+                      builder: (_) => BulkUploadDialog(
+                        title: 'Bulk Upload Products',
+                        templateFileName: 'products_template.csv',
+                        sampleCsv: 'productName,categoryName,amount,discountAmount,stock,kg,description,isFeatured,image\nPremium W180 Cashews,Whole Cashews,950,850,50,0.5,Hand-picked jumbo W180 cashews,true,',
+                        endpointPath: '/bulk/products',
+                        onSuccess: () => Provider.of<ProductProvider>(context, listen: false).loadProducts(),
+                      ),
+                    );
+                  },
+                ),
+                CustomButton(
+                  text: 'Add Product',
+                  icon: Icons.add,
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) => const ProductFormScreen()),
+                    );
+                  },
+                ),
+              ],
             ),
           ),
 
@@ -201,6 +225,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                             product.image,
                                             width: 40,
                                             height: 40,
+                                            cacheWidth: 120,
+                                            cacheHeight: 120,
                                             fit: BoxFit.cover,
                                             errorBuilder: (context, _, __) => Container(
                                               width: 40,

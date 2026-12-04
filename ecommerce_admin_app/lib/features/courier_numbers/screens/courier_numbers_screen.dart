@@ -168,25 +168,27 @@ class _CourierNumbersScreenState extends State<CourierNumbersScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Courier Tracking Numbers',
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Courier Tracking Numbers',
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
-                  ),
-                  SizedBox(height: 4),
-                  Text(
-                    'Manage bulk tracking numbers pool & view order mappings',
-                    style: TextStyle(
-                      color: Colors.grey,
-                      fontSize: 14,
+                    SizedBox(height: 4),
+                    Text(
+                      'Manage bulk tracking numbers pool & view order mappings',
+                      style: TextStyle(
+                        color: Colors.grey,
+                        fontSize: 13,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               IconButton(
                 icon: const Icon(Icons.refresh),
@@ -235,15 +237,30 @@ class _CourierNumbersScreenState extends State<CourierNumbersScreen> {
               ),
             ),
 
-          // Metrics Summary Cards
-          Row(
-            children: [
-              _buildMetricCard('Total Numbers', '$_totalCount', Icons.local_shipping, Colors.blue),
-              const SizedBox(width: 16),
-              _buildMetricCard('Available Pool', '$_availableCount', Icons.check_circle_outline, Colors.green),
-              const SizedBox(width: 16),
-              _buildMetricCard('Assigned to Orders', '$_assignedCount', Icons.assignment_turned_in, Colors.orange),
-            ],
+          // Metrics Summary Cards (responsive for mobile & desktop)
+          LayoutBuilder(
+            builder: (context, constraints) {
+              if (constraints.maxWidth < 600) {
+                return Column(
+                  children: [
+                    _buildMetricCard('Total Numbers', '$_totalCount', Icons.local_shipping, Colors.blue, expand: false),
+                    const SizedBox(height: 12),
+                    _buildMetricCard('Available Pool', '$_availableCount', Icons.check_circle_outline, Colors.green, expand: false),
+                    const SizedBox(height: 12),
+                    _buildMetricCard('Assigned to Orders', '$_assignedCount', Icons.assignment_turned_in, Colors.orange, expand: false),
+                  ],
+                );
+              }
+              return Row(
+                children: [
+                  _buildMetricCard('Total Numbers', '$_totalCount', Icons.local_shipping, Colors.blue),
+                  const SizedBox(width: 16),
+                  _buildMetricCard('Available Pool', '$_availableCount', Icons.check_circle_outline, Colors.green),
+                  const SizedBox(width: 16),
+                  _buildMetricCard('Assigned to Orders', '$_assignedCount', Icons.assignment_turned_in, Colors.orange),
+                ],
+              );
+            },
           ),
           const SizedBox(height: 32),
 
@@ -260,23 +277,26 @@ class _CourierNumbersScreenState extends State<CourierNumbersScreen> {
                     children: [
                       Icon(Icons.add_task, color: AppColors.primary),
                       SizedBox(width: 12),
-                      Text(
-                        'Bulk Add Courier Numbers',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      Expanded(
+                        child: Text(
+                          'Bulk Add Courier Numbers',
+                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                        ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 16),
 
-                  // Mode Toggle
-                  Row(
+                  // Mode Toggle (Wrap avoids horizontal overflow on mobile)
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
                     children: [
                       ChoiceChip(
-                        label: const Text('Auto Range Generator (e.g. ST10001 - ST10050)'),
+                        label: const Text('Auto Range (ST10001 - ST10050)'),
                         selected: _inputMode == 0,
                         onSelected: (val) => setState(() => _inputMode = 0),
                       ),
-                      const SizedBox(width: 12),
                       ChoiceChip(
                         label: const Text('Paste Comma / Newline List'),
                         selected: _inputMode == 1,
@@ -435,42 +455,45 @@ class _CourierNumbersScreenState extends State<CourierNumbersScreen> {
     );
   }
 
-  Widget _buildMetricCard(String title, String value, IconData icon, Color color) {
-    return Expanded(
-      child: Card(
-        elevation: 2,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        child: Padding(
-          padding: const EdgeInsets.all(20.0),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: color.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(icon, color: color, size: 28),
+  Widget _buildMetricCard(String title, String value, IconData icon, Color color, {bool expand = true}) {
+    final card = Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: color.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(12),
               ),
-              const SizedBox(width: 16),
-              Column(
+              child: Icon(icon, color: color, size: 26),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     title,
                     style: const TextStyle(color: Colors.grey, fontSize: 13),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 4),
                   Text(
                     value,
-                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                   ),
                 ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
+    return expand ? Expanded(child: card) : card;
   }
 }

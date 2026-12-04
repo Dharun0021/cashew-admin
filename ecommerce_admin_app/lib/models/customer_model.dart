@@ -23,12 +23,12 @@ class CustomerModel {
 
   factory CustomerModel.fromJson(Map<String, dynamic> json) {
     return CustomerModel(
-      id: json['id'],
-      name: json['name'],
-      email: json['email'],
-      phone: json['phone'] ?? '',
-      totalOrders: json['totalOrders'] ?? 0,
-      totalSpend: (json['totalSpend'] as num).toDouble(),
+      id: json['id']?.toString() ?? '',
+      name: json['name']?.toString() ?? '',
+      email: json['email']?.toString() ?? '',
+      phone: json['phone']?.toString() ?? '',
+      totalOrders: (json['totalOrders'] as num?)?.toInt() ?? 0,
+      totalSpend: (json['totalSpend'] as num?)?.toDouble() ?? 0.0,
       status: json['status'] ?? 'Active',
       avatar: json['avatar'] ?? '',
       joinDate: json['joinDate'] ?? '',

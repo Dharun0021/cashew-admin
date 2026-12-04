@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'dart:io';
-import 'dart:ui' as ui;
 import '../../core/constants/app_colors.dart';
 import '../../core/widgets/custom_button.dart';
 import '../../core/widgets/custom_text_field.dart';
 import '../../core/widgets/custom_card.dart';
 import '../../core/widgets/custom_dialog.dart';
+import '../../core/widgets/bulk_upload_dialog.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../providers/category_provider.dart';
 import '../../core/services/image_upload_service.dart';
@@ -484,27 +484,70 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       padding: const EdgeInsets.all(24.0),
       child: Column(
         children: [
-          // Header Search & Add bar
-          Row(
-            children: [
-              Expanded(
-                child: CustomTextField(
-                  labelText: 'Search Categories',
-                  hintText: 'Type category name...',
-                  controller: _searchController,
-                  prefixIcon: const Icon(Icons.search, size: 20, color: AppColors.textLight),
-                  onChanged: (val) {
-                    categoryProvider.setSearchQuery(val);
-                  },
-                ),
-              ),
-              const SizedBox(width: 16),
-              CustomButton(
+          // Header Search & Action buttons (responsive alignment)
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final searchField = CustomTextField(
+                labelText: 'Search Categories',
+                hintText: 'Type category name...',
+                controller: _searchController,
+                prefixIcon: const Icon(Icons.search, size: 20, color: AppColors.textLight),
+                onChanged: (val) {
+                  categoryProvider.setSearchQuery(val);
+                },
+              );
+              final bulkBtn = CustomButton(
+                text: 'Bulk Upload',
+                icon: Icons.upload_file_outlined,
+                type: CustomButtonType.secondary,
+                onPressed: () {
+                  showDialog(
+                    context: context,
+                    builder: (_) => BulkUploadDialog(
+                      title: 'Bulk Upload Categories',
+                      templateFileName: 'categories_template.csv',
+                      sampleCsv: 'categoryName,image\nWhole Cashews,https://images.unsplash.com/photo-1509399693673-79cfc6b5d53b?w=400\nRoasted Cashews,',
+                      endpointPath: '/bulk/categories',
+                      onSuccess: () => Provider.of<CategoryProvider>(context, listen: false).loadCategories(),
+                    ),
+                  );
+                },
+              );
+              final addBtn = CustomButton(
                 text: 'Add Category',
                 icon: Icons.add,
                 onPressed: () => _showAddEditDialog(),
-              ),
-            ],
+              );
+
+              if (constraints.maxWidth < 650) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    searchField,
+                    const SizedBox(height: 12),
+                    Wrap(
+                      alignment: WrapAlignment.end,
+                      spacing: 10,
+                      runSpacing: 10,
+                      children: [
+                        bulkBtn,
+                        addBtn,
+                      ],
+                    ),
+                  ],
+                );
+              }
+
+              return Row(
+                children: [
+                  Expanded(child: searchField),
+                  const SizedBox(width: 12),
+                  bulkBtn,
+                  const SizedBox(width: 10),
+                  addBtn,
+                ],
+              );
+            },
           ),
           
           const SizedBox(height: 24),
@@ -560,6 +603,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                                                   child: Image.network(
                                                     category.image,
                                                     fit: BoxFit.contain,
+                                                    cacheWidth: 400,
                                                     errorBuilder: (context, _, __) => const Icon(
                                                       Icons.image_not_supported_outlined,
                                                       color: AppColors.textLight,
@@ -569,21 +613,18 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                                                 ),
                                         ),
                                       ),
-                                      // Action triggers with Glassmorphic design
+                                      // Action triggers
                                       Positioned(
                                         top: 8,
                                         right: 8,
-                                        child: ClipOval(
-                                          child: BackdropFilter(
-                                            filter: ui.ImageFilter.blur(sigmaX: 4, sigmaY: 4),
-                                            child: Container(
-                                              width: 32,
-                                              height: 32,
-                                              decoration: BoxDecoration(
-                                                color: Colors.black.withOpacity(0.25),
-                                                shape: BoxShape.circle,
-                                              ),
-                                              child: Theme(
+                                        child: Container(
+                                          width: 32,
+                                          height: 32,
+                                          decoration: const BoxDecoration(
+                                            color: Color(0x8A000000),
+                                            shape: BoxShape.circle,
+                                          ),
+                                          child: Theme(
                                                 data: Theme.of(context).copyWith(
                                                   cardColor: AppColors.surface,
                                                 ),
@@ -625,8 +666,6 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                                                     ),
                                                   ],
                                                 ),
-                                              ),
-                                            ),
                                           ),
                                         ),
                                       ),
