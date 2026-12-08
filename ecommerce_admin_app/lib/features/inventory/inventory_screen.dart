@@ -26,8 +26,12 @@ class _InventoryScreenState extends State<InventoryScreen> {
     super.dispose();
   }
 
-  void _showAdjustStockDialog(String id, String name, int currentStock) {
-    final stockController = TextEditingController(text: currentStock.toString());
+  void _showAdjustStockDialog(String id, String name, double currentStock) {
+    final stockController = TextEditingController(
+      text: currentStock == currentStock.roundToDouble()
+          ? currentStock.toInt().toString()
+          : currentStock.toStringAsFixed(2),
+    );
     final formKey = GlobalKey<FormState>();
 
     showDialog(
@@ -47,13 +51,14 @@ class _InventoryScreenState extends State<InventoryScreen> {
                 ),
                 const SizedBox(height: 16),
                 CustomTextField(
-                  labelText: 'Stock Level Count',
-                  hintText: 'e.g. 50',
+                  labelText: 'Available Stock (KG)',
+                  hintText: 'e.g. 200',
                   controller: stockController,
-                  keyboardType: TextInputType.number,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   validator: (value) {
-                    if (value == null || value.trim().isEmpty) return 'Stock level is required';
-                    if (int.tryParse(value) == null) return 'Please enter a valid integer';
+                    if (value == null || value.trim().isEmpty) return 'Stock in KG is required';
+                    final parsed = double.tryParse(value.trim());
+                    if (parsed == null || parsed < 0) return 'Please enter a valid KG amount';
                     return null;
                   },
                 ),
@@ -63,7 +68,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
           primaryButtonText: 'Update Stock',
           onPrimaryPressed: () async {
             if (formKey.currentState!.validate()) {
-              final newStock = int.parse(stockController.text.trim());
+              final newStock = double.parse(stockController.text.trim());
               final provider = Provider.of<ProductProvider>(context, listen: false);
               await provider.updateStock(id, newStock);
               if (context.mounted) {
@@ -196,7 +201,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                             columns: [
                               CustomTableColumn(title: 'SKU Code', width: 150),
                               CustomTableColumn(title: 'Product'),
-                              CustomTableColumn(title: 'In Stock', width: 120),
+                              CustomTableColumn(title: 'In Stock (KG)', width: 120),
                               CustomTableColumn(title: 'Status Warning', width: 140),
                               CustomTableColumn(title: 'Stock Adjustment', width: 160, alignment: Alignment.center),
                             ],
@@ -217,7 +222,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                                   );
                                 case 2:
                                   return Text(
-                                    '${p.stock} units',
+                                    p.stockKgLabel,
                                     style: TextStyle(
                                       fontWeight: FontWeight.bold,
                                       color: p.isOutOfStock
@@ -254,7 +259,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                                             border: Border.all(color: AppColors.border),
                                           ),
                                           child: Text(
-                                            p.stock.toString(),
+                                            p.stockKgLabel,
                                             style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                                           ),
                                         ),

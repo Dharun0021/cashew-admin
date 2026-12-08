@@ -62,7 +62,7 @@ class AuthApiService {
     } catch (e) {
       return AdminLoginResult(
         success: false,
-        message: 'Login failed. Please check your connection and try again.',
+        message: 'Connection error (${EnvConfig.apiBaseUrl}): $e',
       );
     }
   }

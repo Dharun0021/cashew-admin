@@ -6,7 +6,7 @@ class ProductModel {
   final String categoryId;
   final double price;
   final double? discountPrice;
-  final int stock;
+  final double stock;
   final String status; // Active, Inactive, Out of Stock
   final bool isFeatured;
   final String image;
@@ -67,11 +67,11 @@ class ProductModel {
       inStock = json['inStock'] == true || json['inStock']?.toString() == 'true';
     }
 
-    int stock = 0;
+    double stock = 0.0;
     if (json['stock'] != null) {
-      stock = (json['stock'] as num).toInt();
+      stock = (json['stock'] as num).toDouble();
     } else {
-      stock = inStock ? 100 : 0;
+      stock = inStock ? 100.0 : 0.0;
     }
 
     String status = 'Active';
@@ -150,7 +150,7 @@ class ProductModel {
     String? categoryId,
     double? price,
     double? discountPrice,
-    int? stock,
+    double? stock,
     String? status,
     bool? isFeatured,
     String? image,
@@ -185,4 +185,5 @@ class ProductModel {
   bool get hasDiscount => discountPrice != null && discountPrice! > 0 && discountPrice! < price;
   bool get isLowStock => stock > 0 && stock <= 10;
   bool get isOutOfStock => stock <= 0;
+  String get stockKgLabel => stock == stock.roundToDouble() ? '${stock.toInt()} kg' : '${stock.toStringAsFixed(2)} kg';
 }

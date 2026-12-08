@@ -83,7 +83,7 @@ class ProductProvider extends ChangeNotifier {
     required double discountAmount,
     required bool inStock,
     required bool isFeatured,
-    required int stock,
+    required double stock,
     required File imageFile,
     required double kg,
   }) async {
@@ -124,7 +124,7 @@ class ProductProvider extends ChangeNotifier {
     required double discountAmount,
     required bool inStock,
     required bool isFeatured,
-    required int stock,
+    required double stock,
     File? imageFile,
     required double kg,
   }) async {
@@ -207,12 +207,12 @@ class ProductProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> updateStock(String id, int newStock) async {
+  Future<void> updateStock(String id, double newStock) async {
     final index = _products.indexWhere((p) => p.id == id);
     if (index == -1) return;
 
     final previous = _products[index];
-    final safeStock = newStock < 0 ? 0 : newStock;
+    final safeStock = newStock < 0 ? 0.0 : double.parse(newStock.toStringAsFixed(3));
     String newStatus = previous.status;
     if (safeStock <= 0) {
       newStatus = 'Out of Stock';

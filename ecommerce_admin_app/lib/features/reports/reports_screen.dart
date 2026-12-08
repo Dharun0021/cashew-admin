@@ -51,7 +51,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
       final deliveredRevenue = orderProvider.deliveredOrders
           .fold<double>(0.0, (sum, o) => sum + o.totalAmount);
       final totalStockUnits =
-          products.fold<int>(0, (sum, p) => sum + p.stock);
+          products.fold<double>(0.0, (sum, p) => sum + p.stock);
 
       final sb = StringBuffer();
       // UTF-8 BOM for clean opening in Microsoft Excel
@@ -67,7 +67,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
       sb.writeln('${_csvEscape("Pending Orders")},${orderProvider.pendingOrders.length}');
       sb.writeln('${_csvEscape("Total Customers")},${customers.length}');
       sb.writeln('${_csvEscape("Total Products")},${products.length}');
-      sb.writeln('${_csvEscape("Total Stock Units")},${totalStockUnits}');
+      sb.writeln('${_csvEscape("Total Stock Available (KG)")},${totalStockUnits.toStringAsFixed(2)}');
       sb.writeln('');
 
       // Section 2: Customer & Order Details
@@ -93,7 +93,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
       // Section 3: Product Stock Details
       sb.writeln('SECTION 3: PRODUCT STOCK DETAILS');
-      sb.writeln('Product Name,SKU,Category,Price (INR),Stock Left,Status');
+      sb.writeln('Product Name,SKU,Category,Price (INR),Stock Left (KG),Status');
       for (final p in products) {
         sb.writeln([
           _csvEscape(p.name),
@@ -161,7 +161,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     final orders = orderProvider.orders;
     final products = productProvider.allProducts;
     final customers = customerProvider.customers;
-    final totalStock = products.fold<int>(0, (sum, p) => sum + p.stock);
+    final totalStock = products.fold<double>(0.0, (sum, p) => sum + p.stock);
     final lowStockCount = products.where((p) => p.stock <= 10).length;
 
     return SingleChildScrollView(
@@ -234,7 +234,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                 _summaryCard('Total Revenue', Formatters.formatCurrency(orderProvider.totalRevenue), '${orderProvider.deliveredOrders.length} delivered', Icons.currency_rupee, Colors.deepPurple),
                 _summaryCard('Orders', '${orders.length}', '${orderProvider.pendingOrders.length} pending', Icons.shopping_bag_outlined, Colors.blue),
                 _summaryCard('Customers', '${customers.length}', 'Registered buyers', Icons.people_outline, Colors.teal),
-                _summaryCard('Stock Left', '$totalStock units', '$lowStockCount low/out of stock', Icons.inventory_2_outlined, Colors.orange),
+                _summaryCard('Stock Left', '${totalStock == totalStock.roundToDouble() ? totalStock.toInt() : totalStock.toStringAsFixed(1)} kg', '$lowStockCount low/out of stock', Icons.inventory_2_outlined, Colors.orange),
               ];
               if (isNarrow) {
                 return GridView.count(
@@ -372,7 +372,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                           ),
                           const SizedBox(width: 12),
                           Text(
-                            '${p.stock} left',
+                            '${p.stockKgLabel} left',
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 13,

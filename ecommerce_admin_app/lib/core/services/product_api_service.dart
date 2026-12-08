@@ -46,7 +46,7 @@ class ProductApiService {
     required double discountAmount,
     required bool inStock,
     required bool isFeatured,
-    required int stock,
+    required double stock,
     required File imageFile,
     required double kg,
   }) async {
@@ -87,7 +87,7 @@ class ProductApiService {
     required double discountAmount,
     required bool inStock,
     required bool isFeatured,
-    required int stock,
+    required double stock,
     File? imageFile,
     required double kg,
   }) async {

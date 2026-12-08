@@ -113,9 +113,9 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
       final double kg = _kgController.text.trim().isNotEmpty
           ? double.parse(_kgController.text.trim())
           : 0.0;
-      final int stock = _stockController.text.trim().isNotEmpty
-          ? int.parse(_stockController.text.trim())
-          : 0;
+      final double stock = _stockController.text.trim().isNotEmpty
+          ? double.parse(_stockController.text.trim())
+          : 0.0;
       
       // Automatically set inStock based on stock quantity
       _inStock = stock > 0;
@@ -263,15 +263,16 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                         ),
                         const SizedBox(height: 16),
 
-                        // Stock Quantity - Vertical Layout
+                        // Stock Quantity (KG) - Vertical Layout
                         CustomTextField(
-                          labelText: 'Stock Quantity',
-                          hintText: 'e.g. 100',
+                          labelText: 'Available Stock (KG)',
+                          hintText: 'e.g. 200',
                           controller: _stockController,
-                          keyboardType: TextInputType.number,
+                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
                           validator: (value) {
-                            if (value!.isEmpty) return 'Stock is required';
-                            if (int.tryParse(value) == null) return 'Enter a valid number';
+                            if (value!.isEmpty) return 'Stock in KG is required';
+                            final parsed = double.tryParse(value.trim());
+                            if (parsed == null || parsed < 0) return 'Enter a valid KG amount';
                             return null;
                           },
                         ),

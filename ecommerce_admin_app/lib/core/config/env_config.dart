@@ -14,9 +14,10 @@ class EnvConfig {
     const override = String.fromEnvironment('API_BASE_URL', defaultValue: '');
     if (override.isNotEmpty) return override;
     if (isProduction) {
-      return 'http://169.58.53.178:5001/api';
+      return 'https://smscashews.in/api';
     }
-    return 'http://localhost:5000/api'; // Local backend API (use adb reverse tcp:5000 tcp:5000)
+    // return 'http://localhost:5000/api'; // Local backend API (use adb reverse tcp:5000 tcp:5000)
+    return 'https://smscashews.in/api'; // Live production API
   }
 
   // Category Endpoints
